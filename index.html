@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="ku" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تۆماری نمرەی فیزیا</title>
+    
+    <!-- ناساندنی فایلی مانفێست بۆ ئەوەی ببێتە ئەپێکی فەرمی (PWA) -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#34495e">
+    <link rel="apple-touch-icon" href="icon.jpg">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f0f4f8; margin: 0; padding: 10px; }
+        .container {
+            width: 100%; background-color: #ffffff; padding: 15px 10px;
+            border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); box-sizing: border-box;
+        }
+        
+        /* دیزاینی ڕووکاری دەستپێک */
+        .mode-btn {
+            background: linear-gradient(135deg, #3498db, #2c3e50); color: white; border: none;
+            border-radius: 15px; padding: 30px 20px; font-size: 24px; font-weight: bold;
+            cursor: pointer; width: 100%; margin-bottom: 20px; box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            transition: 0.3s; display: flex; flex-direction: column; align-items: center;
+        }
+        .mode-btn:hover { transform: scale(1.02); }
+        .mode-icon { font-size: 50px; margin-bottom: 10px; }
+        .mode-btn.institute { background: linear-gradient(135deg, #e67e22, #d35400); }
+        
+        /* سەردێڕی ناوەوە */
+        .header-bar { display: flex; align-items: center; justify-content: space-between; border-bottom: 2px solid #3498db; padding-bottom: 10px; margin-bottom: 15px; }
+        .header-bar h2 { margin: 0; font-size: 18px; color: #2c3e50; }
+        .back-btn { background: none; border: none; font-size: 24px; cursor: pointer; padding: 0; }
+        
+        #groupTitle { text-align: center; color: #e74c3c; margin: 15px 0 10px 0; font-size: 18px; }
+        
+        .search-container { display: flex; gap: 8px; margin-bottom: 15px; }
+        .search-input {
+            flex: 1; padding: 10px; border: 1px solid #bdc3c7; border-radius: 6px;
+            font-size: 14px; font-weight: bold; outline: none; box-shadow: inset 0 1px 3px rgba(0,0,0,0.05);
+        }
+        .search-input:focus { border-color: #3498db; }
+        .search-btn { background-color: #e67e22; color: white; border: none; padding: 10px 15px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 14px; }
+        
+        .controls-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 15px; align-items: center; justify-content: space-between; }
+        .unified-control {
+            flex: 1; min-width: 90px; background-color: #34495e; color: white;
+            padding: 10px; font-size: 14px; border: none; border-radius: 6px;
+            outline: none; font-weight: bold; cursor: pointer; text-align: center; appearance: auto;
+        }
+        
+        .btn-telegram { background-color: #2980b9; color: white; cursor: pointer; font-weight: bold; border: none; padding: 10px; border-radius: 4px; font-size: 14px; }
+        .btn-restore { background-color: #27ae60; color: white; cursor: pointer; font-weight: bold; border: none; padding: 10px; border-radius: 4px; font-size: 14px; }
+
+        .table-responsive { width: 100%; overflow-x: auto; border: 1px solid #bdc3c7; border-radius: 4px; }
+        table { table-layout: fixed; width: max-content; border-collapse: collapse; }
+        th, td { border: 1px solid #dcdde1; padding: 0; text-align: center; font-weight: bold; height: 22px; }
+        th { background-color: #dfe6e9; color: #2c3e50; font-size: 13px; }
+        tbody tr:nth-child(even) { background-color: #ffffff; }
+        tbody tr:nth-child(odd) { background-color: #f4f8fb; }
+        .row-number { width: 30px; background-color: #dfe6e9; cursor: pointer; }
+        .student-name { width: 140px; } 
+        .grade-col { width: 32px; } 
+        
+        td input, th input {
+            width: 100%; height: 100%; border: none; text-align: center; background-color: transparent;
+            font-weight: bold; box-sizing: border-box; padding: 0; font-size: 13px; color: #2c3e50;
+        }
+        td input:focus, th input:focus { background-color: #eaf1f8; outline: none; }
+        input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+
+        .add-col-btn { background-color: transparent; color: #2c3e50; border: none; cursor: pointer; font-weight: bold; font-size: 16px; width: 100%; height: 100%; }
+        .add-row-btn { background-color: #ecf0f1; color: #2c3e50; border: 1px solid #bdc3c7; cursor: pointer; font-weight: bold; font-size: 16px; width: 100%; padding: 5px; text-align: center; margin-top: 5px; border-radius: 4px; }
+        
+        /* پەنجەرەکان */
+        .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.7); }
+        .modal-content {
+            background-color: #fff; margin: 5% auto; padding: 15px; border-radius: 8px; width: 95%;
+            max-width: 500px; box-shadow: 0 5px 15px rgba(0,0,0,0.3); position: relative; max-height: 85vh; overflow-y: auto;
+        }
+        .close-btn { position: absolute; left: 15px; top: 10px; font-size: 26px; font-weight: bold; color: #e74c3c; cursor: pointer; }
+        .modal-title { text-align: center; color: #2c3e50; margin-top: 0; margin-bottom: 15px; border-bottom: 2px solid #ecf0f1; padding-bottom: 10px;}
+        
+        .student-card { background: #f8f9fa; border: 1px solid #dcdde1; border-radius: 8px; padding: 12px; margin-bottom: 15px; }
+        .student-card h4 { margin: 0 0 10px 0; color: #2c3e50; font-size: 15px; border-bottom: 1px solid #bdc3c7; padding-bottom: 8px;}
+        .student-card .badge { float: left; font-size: 11px; background: #95a5a6; color: white; padding: 3px 8px; border-radius: 10px; }
+        .rank-badges { display: flex; gap: 8px; margin-bottom: 12px; justify-content: center; flex-wrap: wrap;}
+        .rank-badge { background: #34495e; color: #fff; padding: 5px 8px; border-radius: 4px; font-size: 12px; font-weight: bold; }
+        .rank-badge.blue { background: #2980b9; }
+        .rank-badge.red { background: #c0392b; }
+        .rank-badge.green { background: #27ae60; }
+        
+        .grades-table-mini { width: 100%; border-collapse: collapse; font-size: 12px; text-align: center; }
+        .grades-table-mini th { background: #dfe6e9; padding: 6px 2px; border: 1px solid #bdc3c7; }
+        .grades-table-mini td { padding: 6px 2px; border: 1px solid #bdc3c7; font-weight: bold; color: #2c3e50;}
+
+        .rank-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        .rank-table th { background-color: #34495e; color: white; padding: 8px 4px; position: sticky; top: 0;}
+        .rank-table td { padding: 8px 4px; border-bottom: 1px solid #ecf0f1; font-weight: bold;}
+        .rank-table tr:nth-child(even) { background-color: #f9f9f9; }
+        .rank-up { color: #27ae60; font-weight: bold; }
+        .rank-down { color: #e74c3c; font-weight: bold; }
+        .rank-same { color: #95a5a6; }
+        .badge-group { background: #3498db; color: white; padding: 2px 6px; border-radius: 10px; font-size: 11px; }
+
+        /* شاردنەوەی بەشەکان سەرەتا */
+        #appWorkspace, #workspace { display: none; }
+    </style>
+</head>
+<body>
+
+<!-- ڕووکاری سەرەکی (دەستپێک) -->
+<div id="mainMenu" class="container" style="margin-top: 30px; border: none; box-shadow: none; background: transparent;">
+    <h2 style="border: none; font-size: 22px; margin-bottom: 40px; color: #2c3e50;">تۆماری نمرەی فیزیا</h2>
+    
+    <button class="mode-btn" onclick="selectMode('school')">
+        <span class="mode-icon">🏫</span>
+        قوتابخانە
+    </button>
+    
+    <button class="mode-btn institute" onclick="selectMode('institute')">
+        <span class="mode-icon">🏢</span>
+        پەیمانگا
+    </button>
+</div>
+
+<!-- ڕووکاری کارکردن (خشتە و گەڕان) -->
+<div id="appWorkspace" class="container">
+    <div class="header-bar">
+        <button class="back-btn" onclick="goBackToMenu()">🔙</button>
+        <h2 id="modeTitle">تۆماری نمرە</h2>
+        <div style="width: 24px;"></div>
+    </div>
+
+    <div class="search-container">
+        <input type="text" id="searchInput" class="search-input" placeholder="🔍 ناو بنوسە بۆ گەڕان..." onkeydown="if(event.key==='Enter') executeSearch()">
+        <button class="search-btn" onclick="executeSearch()">گەڕان</button>
+    </div>
+
+    <div class="controls-row">
+        <!-- ئەمە تەنها بۆ قوتابخانە دەردەکەوێت -->
+        <select id="classSelect" class="unified-control" onchange="checkSelection()">
+            <option value="" disabled selected>پۆل...</option>
+            <option value="10">پۆلی 10</option>
+            <option value="11">پۆلی 11</option>
+            <option value="12">پۆلی 12</option>
+        </select>
+        
+        <!-- هەردووکیان بەکاری دەهێنن بەڵام ناوی گروپەکان دەگۆڕێت -->
+        <select id="groupSelect" class="unified-control" onchange="checkSelection()">
+            <!-- لە ڕێگەی جاڤاسکریپتەوە پڕ دەکرێتەوە -->
+        </select>
+        
+        <button class="unified-control" onclick="showRankings()">📊 ڕیزبەندی</button>
+    </div>
+
+    <div id="workspace">
+        <h3 id="groupTitle"></h3>
+        <div class="table-responsive">
+            <table id="gradesTable" oninput="saveState()">
+                <thead>
+                    <tr id="tableHeader">
+                        <th class="row-number">#</th>
+                        <th class="student-name">ناوی سیانی</th>
+                        <th id="addColTh" style="width: 30px; padding: 0; border: none; background: transparent;">
+                            <button class="add-col-btn" onclick="addColumn(null, true)" title="زیادکردنی نمرە">+</button>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody"></tbody>
+            </table>
+        </div>
+        <button class="add-row-btn" onclick="addRow('', [], true)" title="زیادکردنی قوتابی">+</button>
+        
+        <div style="display: flex; gap: 8px; margin-top: 15px;">
+            <button id="tgSendBtn" class="btn-telegram" style="flex: 2;" onclick="sendBackupToTelegram()">📤 ناردنی یەدەک بۆ تێلیگرام</button>
+            <button class="btn-restore" style="flex: 1;" onclick="triggerRestore()">📥 هێنانەوەی یەدەک</button>
+            <input type="file" id="backupFileInput" style="display: none;" accept=".json" onchange="restoreBackupFromFile(event)">
+        </div>
+    </div>
+</div>
+
+<!-- پەنجەرەی ئەنجامی گەڕان -->
+<div id="searchModal" class="modal">
+    <div class="modal-content">
+        <span class="close-btn" onclick="closeModal('searchModal')">&times;</span>
+        <h3 class="modal-title">🔍 ئەنجامی گەڕان</h3>
+        <div id="searchResultsContainer"></div>
+    </div>
+</div>
+
+<!-- پەنجەرەی ڕیزبەندی گشتی -->
+<div id="rankModal" class="modal">
+    <div class="modal-content">
+        <span class="close-btn" onclick="closeModal('rankModal')">&times;</span>
+        <h3 class="modal-title" id="modalTitle">📊 ڕیزبەندی گشتی</h3>
+        <table class="rank-table">
+            <thead>
+                <tr>
+                    <th style="width: 30px;">#</th>
+                    <th>ناوی قوتابی</th>
+                    <th style="width: 40px;">گروپ</th>
+                    <th style="width: 50px;">کۆ</th>
+                    <th style="width: 50px;">پلە</th>
+                </tr>
+            </thead>
+            <tbody id="rankTableBody"></tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    let studentCount = 0;
+    let currentMode = ''; // دەبێتە 'school' یان 'institute'
+    
+    const schoolGroups = ['ئەلف', 'ب', 'ج', 'د', 'هـ', 'و', 'ز'];
+    const instituteGroups = ['A', 'B', 'C', 'D', 'E', 'F', 'G'];
+
+    // زانیارییەکانی بوتی تێلیگرام
+    const TG_BOT_TOKEN = '8228412560:AAFS3sk9wF99MGMwnuzuh44LhyuFzGjoDak';
+    const TG_CHAT_ID = '1043807827';
+
+    // فەنکشنی هەڵبژاردنی جۆری ئەپەکە
+    function selectMode(mode) {
+        currentMode = mode;
+        document.getElementById('mainMenu').style.display = 'none';
+        document.getElementById('appWorkspace').style.display = 'block';
+        
+        let classSelect = document.getElementById('classSelect');
+        let groupSelect = document.getElementById('groupSelect');
+        
+        classSelect.value = '';
+        document.getElementById("workspace").style.display = "none";
+        
+        if(mode === 'school') {
+            document.getElementById('modeTitle').innerText = '🏫 قوتابخانە';
+            classSelect.style.display = 'inline-block';
+            groupSelect.innerHTML = `<option value="" disabled selected>لق...</option>` + 
+                schoolGroups.map(g => `<option value="${g}">لقی ${g}</option>`).join('');
+        } else {
+            document.getElementById('modeTitle').innerText = '🏢 پەیمانگا';
+            classSelect.style.display = 'none'; 
+            classSelect.value = '12'; // پەیمانگا تەنها پۆلی ١٢یە
+            groupSelect.innerHTML = `<option value="" disabled selected>گروپ...</option>` + 
+                instituteGroups.map(g => `<option value="${g}">گروپی ${g}</option>`).join('');
+        }
+    }
+
+    function goBackToMenu() {
+        document.getElementById('appWorkspace').style.display = 'none';
+        document.getElementById('mainMenu').style.display = 'block';
+    }
+
+    function checkSelection() {
+        const c = document.getElementById("classSelect").value;
+        const g = document.getElementById("groupSelect").value;
+        const workspace = document.getElementById("workspace");
+        
+        if(c && g) {
+            workspace.style.display = "block";
+            let cName = (c === "10") ? "دەیەم" : (c === "11") ? "یانزەیەم" : "دوانزەیەم";
+            let modeTitleText = (currentMode === 'school') ? '🏫 قوتابخانە' : '🏢 پەیمانگا';
+            let gLabel = (currentMode === 'school') ? `لقی ${g}` : `گروپی ${g}`;
+            
+            document.getElementById("groupTitle").innerText = `${modeTitleText} - پۆلی ${cName} - ${gLabel}`;
+            loadState(c, g);
+        } else {
+            workspace.style.display = "none";
+        }
+    }
+
+    function loadState(c, g) {
+        let key = `physics_${currentMode}_${c}_${g}`;
+        let data = JSON.parse(localStorage.getItem(key));
+        let theadTr = document.getElementById("tableHeader");
+        let tbody = document.getElementById("tableBody");
+        
+        Array.from(theadTr.children).forEach(th => {
+            if(th.classList.contains("grade-header")) th.remove();
+        });
+        tbody.innerHTML = "";
+        studentCount = 0;
+        
+        if(data && data.cols && data.cols.length > 0) {
+            data.cols.forEach(colName => addColumn(colName, false));
+            data.rows.forEach(r => addRow(r.name, r.grades, false));
+        } else {
+            addColumn("١", false);
+            for(let i = 0; i < 30; i++) addRow("", [], false);
+        }
+    }
+
+    function saveState() {
+        const c = document.getElementById("classSelect").value;
+        const g = document.getElementById("groupSelect").value;
+        if(!c || !g) return;
+        let data = { cols: [], rows: [] };
+        document.querySelectorAll(".grade-header input").forEach(inp => data.cols.push(inp.value));
+        document.querySelectorAll("#tableBody tr").forEach(tr => {
+            let name = tr.querySelector(".student-name input").value;
+            let grades = [];
+            tr.querySelectorAll("td.grade-col input").forEach(inp => grades.push(inp.value));
+            data.rows.push({ name: name, grades: grades });
+        });
+        localStorage.setItem(`physics_${currentMode}_${c}_${g}`, JSON.stringify(data));
+    }
+
+    function syncColumnsToOtherGroups() {
+        const c = document.getElementById("classSelect").value;
+        const currentG = document.getElementById("groupSelect").value;
+        if (!c || !currentG) return;
+
+        const groups = (currentMode === 'school') ? schoolGroups : instituteGroups;
+        let currentData = JSON.parse(localStorage.getItem(`physics_${currentMode}_${c}_${currentG}`));
+        if (!currentData) return;
+
+        groups.forEach(grp => {
+            if (grp !== currentG) {
+                let key = `physics_${currentMode}_${c}_${grp}`;
+                let data = JSON.parse(localStorage.getItem(key));
+                
+                if (data) {
+                    data.cols = [...currentData.cols];
+                    let targetLength = data.cols.length;
+                    
+                    data.rows.forEach(r => {
+                        while (r.grades.length < targetLength) r.grades.push(""); 
+                        if(r.grades.length > targetLength) r.grades = r.grades.slice(0, targetLength); 
+                    });
+                    localStorage.setItem(key, JSON.stringify(data));
+                } else {
+                    let newData = { cols: [...currentData.cols], rows: [] };
+                    for(let i=0; i<30; i++) {
+                        newData.rows.push({name: "", grades: Array(newData.cols.length).fill("")});
+                    }
+                    localStorage.setItem(key, JSON.stringify(newData));
+                }
+            }
+        });
+    }
+
+    function deleteCol(thElement) {
+        let pass = prompt("بۆ سڕینەوە تکایە پاسۆرد بنوسە:");
+        if(pass !== "1122") { if(pass !== null) alert("پاسۆرد هەڵەیە!"); return; }
+        if(confirm("دڵنیای دەتەوێت ئەم ستوونی نمرەیە لە هەموو گروپەکانی ئەم پۆلە بسڕیتەوە؟")) {
+            saveState(); 
+            let ths = Array.from(document.querySelectorAll('.grade-header'));
+            let index = ths.indexOf(thElement.closest('th'));
+            
+            if(index > -1) {
+                const c = document.getElementById("classSelect").value;
+                const g = document.getElementById("groupSelect").value;
+                let data = JSON.parse(localStorage.getItem(`physics_${currentMode}_${c}_${g}`));
+                
+                data.cols.splice(index, 1);
+                data.rows.forEach(r => r.grades.splice(index, 1));
+                
+                localStorage.setItem(`physics_${currentMode}_${c}_${g}`, JSON.stringify(data));
+                
+                syncColumnsToOtherGroups(); 
+                loadState(c, g); 
+            }
+        }
+    }
+
+    function deleteRow(tdElement) {
+        let pass = prompt("بۆ سڕینەوە تکایە پاسۆرد بنوسە:");
+        if(pass !== "1122") { if(pass !== null) alert("پاسۆرد هەڵەیە!"); return; }
+        if(confirm("دڵنیای دەتەوێت ئەم قوتابییە بە تەواوی بسڕیتەوە؟")) {
+            saveState();
+            let trs = Array.from(document.querySelectorAll('#tableBody tr'));
+            let index = trs.indexOf(tdElement.closest('tr'));
+            
+            if(index > -1) {
+                const c = document.getElementById("classSelect").value;
+                const g = document.getElementById("groupSelect").value;
+                let data = JSON.parse(localStorage.getItem(`physics_${currentMode}_${c}_${g}`));
+                
+                data.rows.splice(index, 1);
+                localStorage.setItem(`physics_${currentMode}_${c}_${g}`, JSON.stringify(data));
+                loadState(c, g);
+            }
+        }
+    }
+
+    function attachLongPress(element, actionType) {
+        let pressTimer;
+        const start = (e) => {
+            if(e.type === 'contextmenu') e.preventDefault(); 
+            pressTimer = setTimeout(() => {
+                if(actionType === 'col') deleteCol(element);
+                if(actionType === 'row') deleteRow(element);
+            }, 600);
+        };
+        const cancel = () => { clearTimeout(pressTimer); };
+        element.addEventListener('touchstart', start); element.addEventListener('touchend', cancel); element.addEventListener('touchmove', cancel);
+        element.addEventListener('mousedown', start); element.addEventListener('mouseup', cancel); element.addEventListener('mouseleave', cancel);
+        element.addEventListener('contextmenu', (e) => { e.preventDefault(); start(e); });
+    }
+
+    function addColumn(colName = null, shouldSave = true) {
+        if(colName === null) {
+            let currentCols = document.querySelectorAll(".grade-header").length;
+            colName = prompt("ناوی نمرەکە چی بێت؟", currentCols + 1);
+            if (!colName) return; 
+        }
+        const theadTr = document.getElementById("tableHeader");
+        const addColTh = document.getElementById("addColTh");
+        const newTh = document.createElement("th");
+        newTh.className = "grade-col grade-header";
+        newTh.innerHTML = `<input type="text" value="${colName}">`;
+        attachLongPress(newTh, 'col');
+        theadTr.insertBefore(newTh, addColTh);
+        
+        if(shouldSave) {
+            document.querySelectorAll("#tableBody tr").forEach(tr => {
+                const emptyTd = tr.lastElementChild;
+                const newTd = document.createElement("td");
+                newTd.className = "grade-col";
+                newTd.innerHTML = `<input type="number" max="999">`;
+                tr.insertBefore(newTd, emptyTd);
+            });
+            saveState();
+            syncColumnsToOtherGroups();
+        }
+    }
+
+    function addRow(nameVal = "", grades = [], shouldSave = true) {
+        studentCount++;
+        const tr = document.createElement("tr");
+        const tdNum = document.createElement("td");
+        tdNum.className = "row-number"; tdNum.innerText = studentCount;
+        attachLongPress(tdNum, 'row'); tr.appendChild(tdNum);
+
+        const tdName = document.createElement("td"); tdName.className = "student-name";
+        tdName.innerHTML = `<input type="text" value="${nameVal}">`; tr.appendChild(tdName);
+        
+        let numGrades = document.querySelectorAll(".grade-header").length;
+        for(let i = 0; i < numGrades; i++) {
+            const tdGrade = document.createElement("td"); tdGrade.className = "grade-col";
+            let gVal = (grades[i] !== undefined) ? grades[i] : "";
+            tdGrade.innerHTML = `<input type="number" max="999" value="${gVal}">`;
+            tr.appendChild(tdGrade);
+        }
+        const tdEmpty = document.createElement("td"); tdEmpty.style.border = "none"; tdEmpty.style.width = "30px";
+        tr.appendChild(tdEmpty);
+        document.getElementById("tableBody").appendChild(tr);
+        if(shouldSave) saveState();
+    }
+
+    // گەڕان بەناو قوتابخانە و پەیمانگادا
+    function executeSearch() {
+        let query = document.getElementById("searchInput").value.trim().toLowerCase();
+        if(!query) { alert("تکایە ناوی قوتابی بنوسە!"); return; }
+
+        let results = [];
+        let classes = ['10', '11', '12'];
+        let modes = [
+            { id: 'school', title: '🏫 قوتابخانە', groups: schoolGroups, lbl: 'لق' },
+            { id: 'institute', title: '🏢 پەیمانگا', groups: instituteGroups, lbl: 'گروپ' }
+        ];
+
+        modes.forEach(modeObj => {
+            classes.forEach(c => {
+                let allInGrade = []; 
+                let groupDataMap = {}; 
+
+                modeObj.groups.forEach(g => {
+                    let data = JSON.parse(localStorage.getItem(`physics_${modeObj.id}_${c}_${g}`));
+                    groupDataMap[g] = [];
+                    if(data && data.rows) {
+                        data.rows.forEach(row => {
+                            if(row.name.trim() !== "") {
+                                let total = row.grades.reduce((sum, val) => sum + (parseFloat(val) || 0), 0);
+                                let stuObj = { name: row.name, group: g, classLvl: c, mode: modeObj, grades: row.grades, cols: data.cols, total: total };
+                                allInGrade.push(stuObj);
+                                groupDataMap[g].push(stuObj);
+                            }
+                        });
+                    }
+                });
+
+                allInGrade.sort((a, b) => b.total - a.total);
+                allInGrade.forEach((stu, idx) => stu.genRank = idx + 1);
+
+                modeObj.groups.forEach(g => {
+                    groupDataMap[g].sort((a, b) => b.total - a.total);
+                    groupDataMap[g].forEach((stu, idx) => stu.groupRank = idx + 1);
+                });
+
+                allInGrade.forEach(stu => {
+                    if(stu.name.toLowerCase().includes(query)) {
+                        results.push(stu);
+                    }
+                });
+            });
+        });
+
+        renderSearchResults(results, query);
+    }
+
+    function renderSearchResults(results, query) {
+        let container = document.getElementById("searchResultsContainer");
+        container.innerHTML = "";
+        
+        if(results.length === 0) {
+            container.innerHTML = `<p style="text-align:center; color:#e74c3c; font-weight:bold;">هیچ خوێندکارێک نەدۆزرایەوە بە ناوی "${query}"</p>`;
+        } else {
+            results.forEach(stu => {
+                let classTitle = (stu.classLvl === "10") ? "دەیەم" : (stu.classLvl === "11") ? "یانزەیەم" : "دوانزەیەم";
+                let ths = stu.cols.map(c => `<th>${c}</th>`).join("");
+                let tds = stu.grades.map(g => `<td>${g !== "" ? g : '-'}</td>`).join("");
+
+                let card = `
+                    <div class="student-card">
+                        <h4>${stu.name} <span class="badge" style="background:#2980b9;">${stu.mode.title} | پۆلی ${classTitle} - ${stu.mode.lbl} ${stu.group}</span></h4>
+                        <div class="rank-badges">
+                            <div class="rank-badge blue">ڕ.پۆل: ${stu.groupRank}</div>
+                            <div class="rank-badge red">ڕ.گشتی: ${stu.genRank}</div>
+                            <div class="rank-badge green">کۆی نمرە: ${stu.total}</div>
+                        </div>
+                        <div style="overflow-x:auto;">
+                            <table class="grades-table-mini">
+                                <tr>${ths}<th>کۆ</th></tr>
+                                <tr>${tds}<td>${stu.total}</td></tr>
+                            </table>
+                        </div>
+                    </div>
+                `;
+                container.innerHTML += card;
+            });
+        }
+        document.getElementById("searchModal").style.display = "block";
+    }
+
+    function showRankings() {
+        const c = document.getElementById("classSelect").value;
+        if(!c) { alert("تکایە سەرەتا پۆلێک هەڵبژێرە!"); return; }
+
+        const groups = (currentMode === 'school') ? schoolGroups : instituteGroups;
+        let allStudents = [];
+
+        groups.forEach(g => {
+            let data = JSON.parse(localStorage.getItem(`physics_${currentMode}_${c}_${g}`));
+            if(data && data.rows && data.cols.length > 0) {
+                let numExams = data.cols.length;
+                data.rows.forEach(row => {
+                    if(row.name.trim() !== "") {
+                        let prevTotal = 0; let currTotal = 0;
+                        row.grades.forEach((grade, index) => {
+                            let num = parseFloat(grade) || 0;
+                            currTotal += num;
+                            if(index < numExams - 1) prevTotal += num;
+                        });
+                        if(currTotal > 0 || prevTotal > 0) {
+                            allStudents.push({ name: row.name, group: g, prevTotal: prevTotal, currTotal: currTotal });
+                        }
+                    }
+                });
+            }
+        });
+
+        if(allStudents.length === 0) { alert("هیچ نمرەیەک تۆمار نەکراوە!"); return; }
+
+        allStudents.sort((a, b) => b.prevTotal - a.prevTotal);
+        allStudents.forEach((student, index) => student.prevRank = index + 1);
+
+        allStudents.sort((a, b) => b.currTotal - a.currTotal);
+        allStudents.forEach((student, index) => {
+            student.currRank = index + 1;
+            student.rankDiff = student.prevRank - student.currRank;
+        });
+
+        let cName = (c === "10") ? "دەیەم" : (c === "11") ? "یانزەیەم" : "دوانزەیەم";
+        let modeTitleText = (currentMode === 'school') ? '🏫 قوتابخانە' : '🏢 پەیمانگا';
+        document.getElementById("modalTitle").innerText = `📊 ڕیزبەندی گشتی - ${modeTitleText} - پۆلی ${cName}`;
+        
+        let listHtml = "";
+        allStudents.forEach((student, index) => {
+            let rankChangeHtml = (student.rankDiff > 0) ? `<span class="rank-up">${student.rankDiff} ▲</span>` : 
+                                 (student.rankDiff < 0) ? `<span class="rank-down">${Math.abs(student.rankDiff)} ▼</span>` : 
+                                 `<span class="rank-same">-</span>`;
+            listHtml += `
+                <tr>
+                    <td>${index + 1}</td>
+                    <td style="text-align: right; padding-right: 5px;">${student.name}</td>
+                    <td><span class="badge-group">${student.group}</span></td>
+                    <td>${student.currTotal}</td>
+                    <td>${rankChangeHtml}</td>
+                </tr>
+            `;
+        });
+
+        document.getElementById("rankTableBody").innerHTML = listHtml;
+        document.getElementById("rankModal").style.display = "block";
+    }
+
+    function closeModal(modalId) { document.getElementById(modalId).style.display = "none"; }
+    window.onclick = function(event) {
+        if (event.target.classList.contains("modal")) event.target.style.display = "none";
+    }
+
+    // 1. ناردنی فایلەکە بۆ تێلیگرام
+    function sendBackupToTelegram() {
+        if(!currentMode) return;
+        
+        saveState(); 
+        const tgBtn = document.getElementById("tgSendBtn");
+        tgBtn.innerText = "⏳ چاوەڕێبە... خەریکی ناردنە";
+
+        let allBackupData = {};
+        for (let i = 0; i < localStorage.length; i++) {
+            let key = localStorage.key(i);
+            if (key.startsWith('physics_')) {
+                allBackupData[key] = JSON.parse(localStorage.getItem(key));
+            }
+        }
+        
+        let jsonData = JSON.stringify(allBackupData, null, 2);
+        let blob = new Blob([jsonData], {type: 'application/json'});
+        
+        let dateStr = new Date().toLocaleDateString('en-GB').replace(/\//g, '-');
+        let formData = new FormData();
+        formData.append('chat_id', TG_CHAT_ID);
+        formData.append('document', blob, `Physics_Backup_${dateStr}.json`);
+        formData.append('caption', `📊 یەدەکی نمرەکانی فیزیا (قوتابخانە و پەیمانگا)\n\nئەم فایلە دابەزێنە و کاتێک ویستت داتاکان بگەڕێنیتەوە، لەناو ئەپەکە کلیک لە (هێنانەوەی یەدەک) بکە و ئەم فایلە هەڵبژێرە.`);
+
+        fetch(`https://api.telegram.org/bot${TG_BOT_TOKEN}/sendDocument`, {
+            method: 'POST',
+            body: formData
+        })
+        .then(res => res.json())
+        .then(res => {
+            tgBtn.innerText = "📤 ناردنی یەدەک بۆ تێلیگرام";
+            if(res.ok) {
+                alert("✅ فایلەکە بە سەرکەوتوویی نێردرا بۆ تێلیگرام!");
+            } else {
+                alert("❌ کێشەیەک ڕوویدا لە ناردن: " + res.description);
+            }
+        })
+        .catch(err => {
+            tgBtn.innerText = "📤 ناردنی یەدەک بۆ تێلیگرام";
+            alert("❌ کێشەیەک هەیە، دڵنیابە لە هێڵی ئینتەرنێت.");
+        });
+    }
+
+    // 2. هێنانەوەی یەدەک
+    function triggerRestore() {
+        document.getElementById("backupFileInput").click();
+    }
+
+    function restoreBackupFromFile(event) {
+        let file = event.target.files[0];
+        if(!file) return;
+
+        let reader = new FileReader();
+        reader.onload = function(e) {
+            try {
+                let data = JSON.parse(e.target.result);
+                let restoredCount = 0;
+                
+                for (let i = localStorage.length - 1; i >= 0; i--) {
+                    let key = localStorage.key(i);
+                    if (key.startsWith('physics_')) localStorage.removeItem(key);
+                }
+
+                for (let key in data) {
+                    if (key.startsWith('physics_')) {
+                        localStorage.setItem(key, JSON.stringify(data[key]));
+                        restoredCount++;
+                    }
+                }
+
+                if(restoredCount > 0) {
+                    alert("✅ یەدەگەکە بە سەرکەوتوویی گەڕایەوە! ئەپەکە نوێ دەبێتەوە...");
+                    location.reload(); 
+                } else {
+                    alert("⚠️ فایلەکە هیچ داتایەکی فیزیای تێدا نەبوو!");
+                }
+            } catch(err) {
+                alert("❌ هەڵە لە خوێندنەوەی فایلەکە، تکایە دڵنیابە کە ئەو فایلەیە لە تێلیگرام داتبەزاندووە.");
+            }
+        };
+        reader.readAsText(file);
+    }
+</script>
+
+</body>
+</html>

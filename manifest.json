@@ -1,0 +1,21 @@
+{
+  "name": "تۆماری نمرەی فیزیا",
+  "short_name": "Marks",
+  "description": "بەرنامەی هەڵگرتن و شیکردنەوەی نمرەی قوتابیان",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f0f4f8",
+  "theme_color": "#34495e",
+  "icons": [
+    {
+      "src": "icon.jpg",
+      "sizes": "192x192",
+      "type": "image/jpg"
+    },
+    {
+      "src": "icon.jpg",
+      "sizes": "512x512",
+      "type": "image/jpg"
+    }
+  ]
+}
