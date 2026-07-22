@@ -3,9 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>تۆماری نمرەی فیزیا</title>
+    <title>تۆماری نمرە</title>
     
-    <!-- ناساندنی فایلی مانفێست بۆ ئەوەی ببێتە ئەپێکی فەرمی (PWA) -->
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#34495e">
     <link rel="apple-touch-icon" href="icon.jpg">
@@ -19,7 +18,9 @@
             border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); box-sizing: border-box;
         }
         
-        /* دیزاینی ڕووکاری دەستپێک */
+        /* سەردێڕی ناوەڕاست */
+        h2 { text-align: center; color: #2c3e50; border-bottom: 2px solid #3498db; padding-bottom: 5px; margin-top: 0; font-size: 22px; }
+        
         .mode-btn {
             background: linear-gradient(135deg, #3498db, #2c3e50); color: white; border: none;
             border-radius: 15px; padding: 30px 20px; font-size: 24px; font-weight: bold;
@@ -29,10 +30,11 @@
         .mode-btn:hover { transform: scale(1.02); }
         .mode-icon { font-size: 50px; margin-bottom: 10px; }
         .mode-btn.institute { background: linear-gradient(135deg, #e67e22, #d35400); }
+        .mode-btn.stats { background: linear-gradient(135deg, #8e44ad, #9b59b6); padding: 20px; font-size: 20px;}
+        .mode-btn.stats .mode-icon { font-size: 40px; }
         
-        /* سەردێڕی ناوەوە */
         .header-bar { display: flex; align-items: center; justify-content: space-between; border-bottom: 2px solid #3498db; padding-bottom: 10px; margin-bottom: 15px; }
-        .header-bar h2 { margin: 0; font-size: 18px; color: #2c3e50; }
+        .header-bar h3 { margin: 0; font-size: 18px; color: #2c3e50; }
         .back-btn { background: none; border: none; font-size: 24px; cursor: pointer; padding: 0; }
         
         #groupTitle { text-align: center; color: #e74c3c; margin: 15px 0 10px 0; font-size: 18px; }
@@ -47,8 +49,8 @@
         
         .controls-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 15px; align-items: center; justify-content: space-between; }
         .unified-control {
-            flex: 1; min-width: 90px; background-color: #34495e; color: white;
-            padding: 10px; font-size: 14px; border: none; border-radius: 6px;
+            flex: 1; min-width: 75px; background-color: #34495e; color: white;
+            padding: 10px 5px; font-size: 13px; border: none; border-radius: 6px;
             outline: none; font-weight: bold; cursor: pointer; text-align: center; appearance: auto;
         }
         
@@ -75,7 +77,6 @@
         .add-col-btn { background-color: transparent; color: #2c3e50; border: none; cursor: pointer; font-weight: bold; font-size: 16px; width: 100%; height: 100%; }
         .add-row-btn { background-color: #ecf0f1; color: #2c3e50; border: 1px solid #bdc3c7; cursor: pointer; font-weight: bold; font-size: 16px; width: 100%; padding: 5px; text-align: center; margin-top: 5px; border-radius: 4px; }
         
-        /* پەنجەرەکان */
         .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.7); }
         .modal-content {
             background-color: #fff; margin: 5% auto; padding: 15px; border-radius: 8px; width: 95%;
@@ -85,13 +86,10 @@
         .modal-title { text-align: center; color: #2c3e50; margin-top: 0; margin-bottom: 15px; border-bottom: 2px solid #ecf0f1; padding-bottom: 10px;}
         
         .student-card { background: #f8f9fa; border: 1px solid #dcdde1; border-radius: 8px; padding: 12px; margin-bottom: 15px; }
-        .student-card h4 { margin: 0 0 10px 0; color: #2c3e50; font-size: 15px; border-bottom: 1px solid #bdc3c7; padding-bottom: 8px;}
-        .student-card .badge { float: left; font-size: 11px; background: #95a5a6; color: white; padding: 3px 8px; border-radius: 10px; }
-        .rank-badges { display: flex; gap: 8px; margin-bottom: 12px; justify-content: center; flex-wrap: wrap;}
-        .rank-badge { background: #34495e; color: #fff; padding: 5px 8px; border-radius: 4px; font-size: 12px; font-weight: bold; }
-        .rank-badge.blue { background: #2980b9; }
-        .rank-badge.red { background: #c0392b; }
-        .rank-badge.green { background: #27ae60; }
+        .student-card h4 { margin: 0 0 5px 0; color: #2c3e50; font-size: 16px; }
+        .student-info-line { font-size: 13px; color: #7f8c8d; margin-bottom: 10px; font-weight: bold; border-bottom: 1px solid #bdc3c7; padding-bottom: 8px; }
+        .rank-badges { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap;}
+        .rank-badge { background: #ecf0f1; color: #2c3e50; padding: 5px 8px; border-radius: 4px; font-size: 12px; font-weight: bold; border: 1px solid #bdc3c7;}
         
         .grades-table-mini { width: 100%; border-collapse: collapse; font-size: 12px; text-align: center; }
         .grades-table-mini th { background: #dfe6e9; padding: 6px 2px; border: 1px solid #bdc3c7; }
@@ -101,20 +99,21 @@
         .rank-table th { background-color: #34495e; color: white; padding: 8px 4px; position: sticky; top: 0;}
         .rank-table td { padding: 8px 4px; border-bottom: 1px solid #ecf0f1; font-weight: bold;}
         .rank-table tr:nth-child(even) { background-color: #f9f9f9; }
-        .rank-up { color: #27ae60; font-weight: bold; }
-        .rank-down { color: #e74c3c; font-weight: bold; }
-        .rank-same { color: #95a5a6; }
-        .badge-group { background: #3498db; color: white; padding: 2px 6px; border-radius: 10px; font-size: 11px; }
+        
+        .ltr-text { direction: ltr; display: inline-block; }
+        .ast-green { color: #27ae60; font-weight: bold; }
+        .ast-red { color: #e74c3c; font-weight: bold; }
+        .ast-zero { color: #7f8c8d; font-weight: bold; }
 
-        /* شاردنەوەی بەشەکان سەرەتا */
-        #appWorkspace, #workspace { display: none; }
+        .badge-group { padding: 3px 8px; border-radius: 12px; font-size: 11px; font-weight: bold; color: white; }
+
+        #appWorkspace, #workspace, #statsMenu, #statsWorkspace { display: none; }
     </style>
 </head>
 <body>
 
-<!-- ڕووکاری سەرەکی (دەستپێک) -->
 <div id="mainMenu" class="container" style="margin-top: 30px; border: none; box-shadow: none; background: transparent;">
-    <h2 style="border: none; font-size: 22px; margin-bottom: 40px; color: #2c3e50;">تۆماری نمرەی فیزیا</h2>
+    <h2 style="border: none; margin-bottom: 40px;">تۆماری نمرە</h2>
     
     <button class="mode-btn" onclick="selectMode('school')">
         <span class="mode-icon">🏫</span>
@@ -125,13 +124,56 @@
         <span class="mode-icon">🏢</span>
         پەیمانگا
     </button>
+
+    <button class="mode-btn stats" onclick="openStatsMenu()">
+        <span class="mode-icon">📈</span>
+        ئامار
+    </button>
 </div>
 
-<!-- ڕووکاری کارکردن (خشتە و گەڕان) -->
+<!-- مێنیوی هەڵبژاردنی ئامار -->
+<div id="statsMenu" class="container" style="margin-top: 30px; border: none; box-shadow: none; background: transparent;">
+    <h2 style="border: none; margin-bottom: 40px;">بەشی ئامار</h2>
+    
+    <button class="mode-btn" onclick="selectStatsMode('school')">
+        <span class="mode-icon">🏫</span>
+        ئاماری قوتابخانە
+    </button>
+    
+    <button class="mode-btn institute" onclick="selectStatsMode('institute')">
+        <span class="mode-icon">🏢</span>
+        ئاماری پەیمانگا
+    </button>
+
+    <button class="btn-restore" style="width: 100%; margin-top: 10px; padding: 15px; font-size: 18px;" onclick="goBackToMenuFromStats()">🔙 گەڕانەوە</button>
+</div>
+
+<!-- شوێنی کارکردنی ئامار -->
+<div id="statsWorkspace" class="container">
+    <div class="header-bar">
+        <button class="back-btn" onclick="goBackToStatsMenu()">🔙</button>
+        <h3 id="statsModeTitle">ئامار</h3>
+        <div style="width: 24px;"></div>
+    </div>
+    
+    <div class="controls-row">
+        <select id="statsYearSelect" class="unified-control" onchange="generateStats()"></select>
+        <select id="statsClassSelect" class="unified-control" onchange="generateStats()">
+            <option value="" disabled selected>پۆل...</option>
+            <option value="10">پۆلی 10</option>
+            <option value="11">پۆلی 11</option>
+            <option value="12">پۆلی 12</option>
+        </select>
+        <select id="statsGroupSelect" class="unified-control" onchange="generateStats()"></select>
+    </div>
+    
+    <div id="statsResultArea" style="margin-top:20px;"></div>
+</div>
+
 <div id="appWorkspace" class="container">
     <div class="header-bar">
         <button class="back-btn" onclick="goBackToMenu()">🔙</button>
-        <h2 id="modeTitle">تۆماری نمرە</h2>
+        <h3 id="modeTitle">تۆماری نمرە</h3>
         <div style="width: 24px;"></div>
     </div>
 
@@ -141,19 +183,14 @@
     </div>
 
     <div class="controls-row">
-        <!-- ئەمە تەنها بۆ قوتابخانە دەردەکەوێت -->
+        <select id="yearSelect" class="unified-control" onchange="checkSelection()"></select>
         <select id="classSelect" class="unified-control" onchange="checkSelection()">
             <option value="" disabled selected>پۆل...</option>
             <option value="10">پۆلی 10</option>
             <option value="11">پۆلی 11</option>
             <option value="12">پۆلی 12</option>
         </select>
-        
-        <!-- هەردووکیان بەکاری دەهێنن بەڵام ناوی گروپەکان دەگۆڕێت -->
-        <select id="groupSelect" class="unified-control" onchange="checkSelection()">
-            <!-- لە ڕێگەی جاڤاسکریپتەوە پڕ دەکرێتەوە -->
-        </select>
-        
+        <select id="groupSelect" class="unified-control" onchange="checkSelection()"></select>
         <button class="unified-control" onclick="showRankings()">📊 ڕیزبەندی</button>
     </div>
 
@@ -176,14 +213,13 @@
         <button class="add-row-btn" onclick="addRow('', [], true)" title="زیادکردنی قوتابی">+</button>
         
         <div style="display: flex; gap: 8px; margin-top: 15px;">
-            <button id="tgSendBtn" class="btn-telegram" style="flex: 2;" onclick="sendBackupToTelegram()">📤 ناردنی یەدەک بۆ تێلیگرام</button>
-            <button class="btn-restore" style="flex: 1;" onclick="triggerRestore()">📥 هێنانەوەی یەدەک</button>
+            <button class="btn-telegram" style="flex: 2;" onclick="openSendModal()">📤 ناردن</button>
+            <button class="btn-restore" style="flex: 1;" onclick="triggerRestore()">📥 گەڕانەوە</button>
             <input type="file" id="backupFileInput" style="display: none;" accept=".json" onchange="restoreBackupFromFile(event)">
         </div>
     </div>
 </div>
 
-<!-- پەنجەرەی ئەنجامی گەڕان -->
 <div id="searchModal" class="modal">
     <div class="modal-content">
         <span class="close-btn" onclick="closeModal('searchModal')">&times;</span>
@@ -192,7 +228,6 @@
     </div>
 </div>
 
-<!-- پەنجەرەی ڕیزبەندی گشتی -->
 <div id="rankModal" class="modal">
     <div class="modal-content">
         <span class="close-btn" onclick="closeModal('rankModal')">&times;</span>
@@ -202,9 +237,9 @@
                 <tr>
                     <th style="width: 30px;">#</th>
                     <th>ناوی قوتابی</th>
-                    <th style="width: 40px;">گروپ</th>
-                    <th style="width: 50px;">کۆ</th>
-                    <th style="width: 50px;">پلە</th>
+                    <th style="width: 45px;">گروپ</th>
+                    <th style="width: 45px;">کۆ</th>
+                    <th style="width: 50px;">ئاست</th>
                 </tr>
             </thead>
             <tbody id="rankTableBody"></tbody>
@@ -212,18 +247,83 @@
     </div>
 </div>
 
+<!-- پەنجەرەی ناردن بۆ تێلیگرام -->
+<div id="sendModal" class="modal">
+    <div class="modal-content">
+        <span class="close-btn" onclick="closeModal('sendModal')">&times;</span>
+        <h3 class="modal-title">📤 ناردنی داتا بۆ تێلیگرام</h3>
+        <textarea id="backupNote" rows="4" style="width:100%; border-radius:6px; padding:10px; border:1px solid #bdc3c7; font-family: Arial; font-weight: bold; outline:none; box-sizing:border-box;" placeholder="تێبینی خۆت لێرە بنوسە بۆ ئەوەی لە تێلیگرام لەگەڵ فایلەکە دەربکەوێت..."></textarea>
+        <button id="confirmTgBtn" class="btn-telegram" style="width:100%; margin-top:15px; font-size: 16px;" onclick="confirmSendToTelegram()">بەردەوام بە لە ناردن</button>
+    </div>
+</div>
+
 <script>
     let studentCount = 0;
-    let currentMode = ''; // دەبێتە 'school' یان 'institute'
+    let currentMode = ''; 
+    let currentStatsMode = '';
     
     const schoolGroups = ['ئەلف', 'ب', 'ج', 'د', 'هـ', 'و', 'ز'];
     const instituteGroups = ['A', 'B', 'C', 'D', 'E', 'F', 'G'];
 
-    // زانیارییەکانی بوتی تێلیگرام
     const TG_BOT_TOKEN = '8228412560:AAFS3sk9wF99MGMwnuzuh44LhyuFzGjoDak';
     const TG_CHAT_ID = '1043807827';
 
-    // فەنکشنی هەڵبژاردنی جۆری ئەپەکە
+    document.addEventListener("DOMContentLoaded", () => {
+        let yearSel = document.getElementById("yearSelect");
+        let statsYearSel = document.getElementById("statsYearSelect");
+        let currentYear = new Date().getFullYear();
+        
+        for(let i = 2026; i <= 2050; i++) {
+            let opt = document.createElement('option');
+            opt.value = i;
+            opt.innerText = i;
+            if(i === currentYear) opt.selected = true;
+            yearSel.appendChild(opt);
+            
+            let opt2 = document.createElement('option');
+            opt2.value = i;
+            opt2.innerText = i;
+            if(i === currentYear) opt2.selected = true;
+            statsYearSel.appendChild(opt2);
+        }
+
+        document.getElementById('gradesTable').addEventListener('paste', handleTablePaste);
+    });
+
+    function handleTablePaste(e) {
+        if (e.target.closest('.student-name')) {
+            let pasteData = (e.clipboardData || window.clipboardData).getData('text');
+            if (pasteData.includes('\n')) {
+                e.preventDefault();
+                let names = pasteData.split(/\r?\n/).filter(n => n.trim() !== '');
+                let currentTr = e.target.closest('tr');
+                
+                names.forEach(name => {
+                    if (!currentTr) {
+                        addRow(name.trim(), [], false);
+                    } else {
+                        currentTr.querySelector('.student-name input').value = name.trim();
+                        currentTr = currentTr.nextElementSibling;
+                    }
+                });
+                saveState();
+            }
+        }
+    }
+
+    function getGroupColor(group) {
+        const colors = {
+            'A': '#e74c3c', 'ئەلف': '#e74c3c',
+            'B': '#3498db', 'ب': '#3498db',
+            'C': '#2ecc71', 'ج': '#2ecc71',
+            'D': '#9b59b6', 'د': '#9b59b6',
+            'E': '#f39c12', 'هـ': '#f39c12',
+            'F': '#e67e22', 'و': '#e67e22',
+            'G': '#1abc9c', 'ز': '#1abc9c'
+        };
+        return colors[group] || '#7f8c8d';
+    }
+
     function selectMode(mode) {
         currentMode = mode;
         document.getElementById('mainMenu').style.display = 'none';
@@ -235,15 +335,13 @@
         classSelect.value = '';
         document.getElementById("workspace").style.display = "none";
         
+        // ئێستا پۆلەکانی 10، 11، 12 بۆ هەردووکیان دیار دەبێت
         if(mode === 'school') {
             document.getElementById('modeTitle').innerText = '🏫 قوتابخانە';
-            classSelect.style.display = 'inline-block';
             groupSelect.innerHTML = `<option value="" disabled selected>لق...</option>` + 
                 schoolGroups.map(g => `<option value="${g}">لقی ${g}</option>`).join('');
         } else {
             document.getElementById('modeTitle').innerText = '🏢 پەیمانگا';
-            classSelect.style.display = 'none'; 
-            classSelect.value = '12'; // پەیمانگا تەنها پۆلی ١٢یە
             groupSelect.innerHTML = `<option value="" disabled selected>گروپ...</option>` + 
                 instituteGroups.map(g => `<option value="${g}">گروپی ${g}</option>`).join('');
         }
@@ -254,26 +352,61 @@
         document.getElementById('mainMenu').style.display = 'block';
     }
 
+    // بەشی مێنیوی ئامار
+    function openStatsMenu() {
+        document.getElementById('mainMenu').style.display = 'none';
+        document.getElementById('statsMenu').style.display = 'block';
+    }
+    
+    function goBackToMenuFromStats() {
+        document.getElementById('statsMenu').style.display = 'none';
+        document.getElementById('mainMenu').style.display = 'block';
+    }
+
+    function selectStatsMode(mode) {
+        currentStatsMode = mode;
+        document.getElementById('statsMenu').style.display = 'none';
+        document.getElementById('statsWorkspace').style.display = 'block';
+        
+        document.getElementById('statsModeTitle').innerText = mode === 'school' ? 'ئاماری قوتابخانە' : 'ئاماری پەیمانگا';
+        
+        let grpSelect = document.getElementById('statsGroupSelect');
+        let groups = mode === 'school' ? schoolGroups : instituteGroups;
+        let lbl = mode === 'school' ? 'لق' : 'گروپ';
+        
+        grpSelect.innerHTML = `<option value="" disabled selected>${lbl}...</option><option value="گشتی">گشتی (هەموو)</option>` + 
+            groups.map(g => `<option value="${g}">${g}</option>`).join('');
+            
+        document.getElementById('statsResultArea').innerHTML = '';
+        document.getElementById('statsClassSelect').value = '';
+    }
+
+    function goBackToStatsMenu() {
+        document.getElementById('statsWorkspace').style.display = 'none';
+        document.getElementById('statsMenu').style.display = 'block';
+    }
+
     function checkSelection() {
+        const y = document.getElementById("yearSelect").value;
         const c = document.getElementById("classSelect").value;
         const g = document.getElementById("groupSelect").value;
         const workspace = document.getElementById("workspace");
         
-        if(c && g) {
+        if(y && c && g) {
             workspace.style.display = "block";
             let cName = (c === "10") ? "دەیەم" : (c === "11") ? "یانزەیەم" : "دوانزەیەم";
-            let modeTitleText = (currentMode === 'school') ? '🏫 قوتابخانە' : '🏢 پەیمانگا';
+            let modeTitleText = (currentMode === 'school') ? 'قوتابخانە' : 'پەیمانگا';
             let gLabel = (currentMode === 'school') ? `لقی ${g}` : `گروپی ${g}`;
             
-            document.getElementById("groupTitle").innerText = `${modeTitleText} - پۆلی ${cName} - ${gLabel}`;
-            loadState(c, g);
+            document.getElementById("groupTitle").innerText = `${y} - ${modeTitleText} - پۆلی ${cName} - ${gLabel}`;
+            loadState(y, c, g);
         } else {
             workspace.style.display = "none";
         }
     }
 
-    function loadState(c, g) {
-        let key = `physics_${currentMode}_${c}_${g}`;
+    function loadState(y, c, g) {
+        let key = `physics_${y}_${currentMode}_${c}_${g}`;
         let data = JSON.parse(localStorage.getItem(key));
         let theadTr = document.getElementById("tableHeader");
         let tbody = document.getElementById("tableBody");
@@ -294,9 +427,10 @@
     }
 
     function saveState() {
+        const y = document.getElementById("yearSelect").value;
         const c = document.getElementById("classSelect").value;
         const g = document.getElementById("groupSelect").value;
-        if(!c || !g) return;
+        if(!y || !c || !g) return;
         let data = { cols: [], rows: [] };
         document.querySelectorAll(".grade-header input").forEach(inp => data.cols.push(inp.value));
         document.querySelectorAll("#tableBody tr").forEach(tr => {
@@ -305,21 +439,22 @@
             tr.querySelectorAll("td.grade-col input").forEach(inp => grades.push(inp.value));
             data.rows.push({ name: name, grades: grades });
         });
-        localStorage.setItem(`physics_${currentMode}_${c}_${g}`, JSON.stringify(data));
+        localStorage.setItem(`physics_${y}_${currentMode}_${c}_${g}`, JSON.stringify(data));
     }
 
     function syncColumnsToOtherGroups() {
+        const y = document.getElementById("yearSelect").value;
         const c = document.getElementById("classSelect").value;
         const currentG = document.getElementById("groupSelect").value;
-        if (!c || !currentG) return;
+        if (!y || !c || !currentG) return;
 
         const groups = (currentMode === 'school') ? schoolGroups : instituteGroups;
-        let currentData = JSON.parse(localStorage.getItem(`physics_${currentMode}_${c}_${currentG}`));
+        let currentData = JSON.parse(localStorage.getItem(`physics_${y}_${currentMode}_${c}_${currentG}`));
         if (!currentData) return;
 
         groups.forEach(grp => {
             if (grp !== currentG) {
-                let key = `physics_${currentMode}_${c}_${grp}`;
+                let key = `physics_${y}_${currentMode}_${c}_${grp}`;
                 let data = JSON.parse(localStorage.getItem(key));
                 
                 if (data) {
@@ -351,17 +486,18 @@
             let index = ths.indexOf(thElement.closest('th'));
             
             if(index > -1) {
+                const y = document.getElementById("yearSelect").value;
                 const c = document.getElementById("classSelect").value;
                 const g = document.getElementById("groupSelect").value;
-                let data = JSON.parse(localStorage.getItem(`physics_${currentMode}_${c}_${g}`));
+                let data = JSON.parse(localStorage.getItem(`physics_${y}_${currentMode}_${c}_${g}`));
                 
                 data.cols.splice(index, 1);
                 data.rows.forEach(r => r.grades.splice(index, 1));
                 
-                localStorage.setItem(`physics_${currentMode}_${c}_${g}`, JSON.stringify(data));
+                localStorage.setItem(`physics_${y}_${currentMode}_${c}_${g}`, JSON.stringify(data));
                 
                 syncColumnsToOtherGroups(); 
-                loadState(c, g); 
+                loadState(y, c, g); 
             }
         }
     }
@@ -375,13 +511,14 @@
             let index = trs.indexOf(tdElement.closest('tr'));
             
             if(index > -1) {
+                const y = document.getElementById("yearSelect").value;
                 const c = document.getElementById("classSelect").value;
                 const g = document.getElementById("groupSelect").value;
-                let data = JSON.parse(localStorage.getItem(`physics_${currentMode}_${c}_${g}`));
+                let data = JSON.parse(localStorage.getItem(`physics_${y}_${currentMode}_${c}_${g}`));
                 
                 data.rows.splice(index, 1);
-                localStorage.setItem(`physics_${currentMode}_${c}_${g}`, JSON.stringify(data));
-                loadState(c, g);
+                localStorage.setItem(`physics_${y}_${currentMode}_${c}_${g}`, JSON.stringify(data));
+                loadState(y, c, g);
             }
         }
     }
@@ -451,16 +588,16 @@
         if(shouldSave) saveState();
     }
 
-    // گەڕان بەناو قوتابخانە و پەیمانگادا
     function executeSearch() {
         let query = document.getElementById("searchInput").value.trim().toLowerCase();
         if(!query) { alert("تکایە ناوی قوتابی بنوسە!"); return; }
+        let y = document.getElementById("yearSelect").value;
 
         let results = [];
         let classes = ['10', '11', '12'];
         let modes = [
-            { id: 'school', title: '🏫 قوتابخانە', groups: schoolGroups, lbl: 'لق' },
-            { id: 'institute', title: '🏢 پەیمانگا', groups: instituteGroups, lbl: 'گروپ' }
+            { id: 'school', title: 'قوتابخانە', groups: schoolGroups, lbl: 'لق' },
+            { id: 'institute', title: 'پەیمانگا', groups: instituteGroups, lbl: 'گروپ' }
         ];
 
         modes.forEach(modeObj => {
@@ -469,13 +606,19 @@
                 let groupDataMap = {}; 
 
                 modeObj.groups.forEach(g => {
-                    let data = JSON.parse(localStorage.getItem(`physics_${modeObj.id}_${c}_${g}`));
+                    let data = JSON.parse(localStorage.getItem(`physics_${y}_${modeObj.id}_${c}_${g}`));
                     groupDataMap[g] = [];
                     if(data && data.rows) {
+                        let numExams = data.cols.length;
                         data.rows.forEach(row => {
                             if(row.name.trim() !== "") {
-                                let total = row.grades.reduce((sum, val) => sum + (parseFloat(val) || 0), 0);
-                                let stuObj = { name: row.name, group: g, classLvl: c, mode: modeObj, grades: row.grades, cols: data.cols, total: total };
+                                let prevTotal = 0; let currTotal = 0;
+                                row.grades.forEach((grade, index) => {
+                                    let num = parseFloat(grade) || 0;
+                                    currTotal += num;
+                                    if(index < numExams - 1) prevTotal += num;
+                                });
+                                let stuObj = { name: row.name, group: g, classLvl: c, mode: modeObj, grades: row.grades, cols: data.cols, total: currTotal, prevTotal: prevTotal };
                                 allInGrade.push(stuObj);
                                 groupDataMap[g].push(stuObj);
                             }
@@ -483,8 +626,14 @@
                     }
                 });
 
+                allInGrade.sort((a, b) => b.prevTotal - a.prevTotal);
+                allInGrade.forEach((stu, idx) => stu.prevRank = idx + 1);
+
                 allInGrade.sort((a, b) => b.total - a.total);
-                allInGrade.forEach((stu, idx) => stu.genRank = idx + 1);
+                allInGrade.forEach((stu, idx) => {
+                    stu.genRank = idx + 1;
+                    stu.rankDiff = stu.prevRank - stu.genRank;
+                });
 
                 modeObj.groups.forEach(g => {
                     groupDataMap[g].sort((a, b) => b.total - a.total);
@@ -514,13 +663,19 @@
                 let ths = stu.cols.map(c => `<th>${c}</th>`).join("");
                 let tds = stu.grades.map(g => `<td>${g !== "" ? g : '-'}</td>`).join("");
 
+                let astHtml = "";
+                if (stu.rankDiff > 0) astHtml = `<span class="ltr-text ast-green">+${stu.rankDiff}</span>`;
+                else if (stu.rankDiff < 0) astHtml = `<span class="ltr-text ast-red">${stu.rankDiff}</span>`;
+                else astHtml = `<span class="ast-zero">-</span>`;
+
                 let card = `
                     <div class="student-card">
-                        <h4>${stu.name} <span class="badge" style="background:#2980b9;">${stu.mode.title} | پۆلی ${classTitle} - ${stu.mode.lbl} ${stu.group}</span></h4>
+                        <h4>${stu.name}</h4>
+                        <div class="student-info-line">${stu.mode.title} | پۆلی ${classTitle} | ${stu.mode.lbl} ${stu.group}</div>
                         <div class="rank-badges">
-                            <div class="rank-badge blue">ڕ.پۆل: ${stu.groupRank}</div>
-                            <div class="rank-badge red">ڕ.گشتی: ${stu.genRank}</div>
-                            <div class="rank-badge green">کۆی نمرە: ${stu.total}</div>
+                            <div class="rank-badge">ڕ.پۆل: <span style="color:#2980b9">${stu.groupRank}</span></div>
+                            <div class="rank-badge">ڕ.گشتی: <span style="color:#c0392b">${stu.genRank}</span></div>
+                            <div class="rank-badge">ئاست: ${astHtml}</div>
                         </div>
                         <div style="overflow-x:auto;">
                             <table class="grades-table-mini">
@@ -537,14 +692,15 @@
     }
 
     function showRankings() {
+        const y = document.getElementById("yearSelect").value;
         const c = document.getElementById("classSelect").value;
-        if(!c) { alert("تکایە سەرەتا پۆلێک هەڵبژێرە!"); return; }
+        if(!y || !c) { alert("تکایە سەرەتا پۆلێک هەڵبژێرە!"); return; }
 
         const groups = (currentMode === 'school') ? schoolGroups : instituteGroups;
         let allStudents = [];
 
         groups.forEach(g => {
-            let data = JSON.parse(localStorage.getItem(`physics_${currentMode}_${c}_${g}`));
+            let data = JSON.parse(localStorage.getItem(`physics_${y}_${currentMode}_${c}_${g}`));
             if(data && data.rows && data.cols.length > 0) {
                 let numExams = data.cols.length;
                 data.rows.forEach(row => {
@@ -563,7 +719,7 @@
             }
         });
 
-        if(allStudents.length === 0) { alert("هیچ نمرەیەک تۆمار نەکراوە!"); return; }
+        if(allStudents.length === 0) { alert("هیچ نمرەیەک تۆمار نەکراوە بۆ ئەم قۆناغە!"); return; }
 
         allStudents.sort((a, b) => b.prevTotal - a.prevTotal);
         allStudents.forEach((student, index) => student.prevRank = index + 1);
@@ -575,19 +731,23 @@
         });
 
         let cName = (c === "10") ? "دەیەم" : (c === "11") ? "یانزەیەم" : "دوانزەیەم";
-        let modeTitleText = (currentMode === 'school') ? '🏫 قوتابخانە' : '🏢 پەیمانگا';
-        document.getElementById("modalTitle").innerText = `📊 ڕیزبەندی گشتی - ${modeTitleText} - پۆلی ${cName}`;
+        let modeTitleText = (currentMode === 'school') ? 'قوتابخانە' : 'پەیمانگا';
+        document.getElementById("modalTitle").innerText = `📊 ڕیزبەندی - ${modeTitleText} - پۆلی ${cName}`;
         
         let listHtml = "";
         allStudents.forEach((student, index) => {
-            let rankChangeHtml = (student.rankDiff > 0) ? `<span class="rank-up">${student.rankDiff} ▲</span>` : 
-                                 (student.rankDiff < 0) ? `<span class="rank-down">${Math.abs(student.rankDiff)} ▼</span>` : 
-                                 `<span class="rank-same">-</span>`;
+            let rankChangeHtml = (student.rankDiff > 0) ? `<span class="ltr-text ast-green">+${student.rankDiff}</span>` : 
+                                 (student.rankDiff < 0) ? `<span class="ltr-text ast-red">${student.rankDiff}</span>` : 
+                                 `<span class="ast-zero">-</span>`;
+            
+            let bgCol = getGroupColor(student.group);
+            let textColor = (bgCol === '#f39c12') ? '#2c3e50' : '#ffffff'; 
+
             listHtml += `
                 <tr>
                     <td>${index + 1}</td>
                     <td style="text-align: right; padding-right: 5px;">${student.name}</td>
-                    <td><span class="badge-group">${student.group}</span></td>
+                    <td><span class="badge-group" style="background-color: ${bgCol}; color: ${textColor};">${student.group}</span></td>
                     <td>${student.currTotal}</td>
                     <td>${rankChangeHtml}</td>
                 </tr>
@@ -598,17 +758,82 @@
         document.getElementById("rankModal").style.display = "block";
     }
 
+    // دروستکردنی ئاماری گشتی
+    function generateStats() {
+        const y = document.getElementById('statsYearSelect').value;
+        const c = document.getElementById('statsClassSelect').value;
+        const g = document.getElementById('statsGroupSelect').value;
+        if(!y || !c || !g) return;
+
+        let groupsToProcess = [];
+        if(g === 'گشتی') {
+            groupsToProcess = currentStatsMode === 'school' ? schoolGroups : instituteGroups;
+        } else {
+            groupsToProcess = [g];
+        }
+
+        let allStudents = [];
+
+        groupsToProcess.forEach(grp => {
+            let data = JSON.parse(localStorage.getItem(`physics_${y}_${currentStatsMode}_${c}_${grp}`));
+            if(data && data.rows && data.cols.length > 0) {
+                data.rows.forEach(row => {
+                    if(row.name.trim() !== "") {
+                        let currTotal = 0;
+                        let studentHasGrades = false;
+                        row.grades.forEach(grade => {
+                            let num = parseFloat(grade) || 0;
+                            currTotal += num;
+                            if(grade !== "") studentHasGrades = true;
+                        });
+                        if(studentHasGrades) {
+                            allStudents.push({ name: row.name, group: grp, total: currTotal });
+                        }
+                    }
+                });
+            }
+        });
+
+        let resultArea = document.getElementById('statsResultArea');
+        if(allStudents.length === 0) {
+            resultArea.innerHTML = '<p style="text-align:center; color:#e74c3c; font-weight:bold;">هیچ زانیارییەک نەدۆزرایەوە بۆ ئەم هەڵبژاردنە!</p>';
+            return;
+        }
+
+        let studentCount = allStudents.length;
+        let sumGrades = allStudents.reduce((sum, stu) => sum + stu.total, 0);
+        let avgGrade = (sumGrades / studentCount).toFixed(2);
+        
+        allStudents.sort((a,b) => b.total - a.total);
+        let topStudent = allStudents[0];
+        let lowestStudent = allStudents[allStudents.length - 1];
+
+        let lbl = currentStatsMode === 'school' ? 'لق' : 'گروپ';
+        resultArea.innerHTML = `
+            <div style="background:#f8f9fa; border:1px solid #bdc3c7; border-radius:8px; padding:15px; margin-bottom:20px;">
+                <h4 style="margin-top:0; color:#2c3e50; border-bottom:1px solid #bdc3c7; padding-bottom:10px;">📊 پوختەی ئامار</h4>
+                <p style="margin-bottom:8px;"><strong>کۆی قوتابیان:</strong> <span style="color:#2980b9; font-size:16px;">${studentCount}</span> قوتابی</p>
+                <p style="margin-bottom:8px;"><strong>تێکڕای گشتی نمرەکان:</strong> <span style="color:#8e44ad; font-size:16px;">${avgGrade}</span></p>
+                <p style="margin-bottom:8px;"><strong>بەرزترین نمرە:</strong> <span style="color:#27ae60; font-size:16px;">${topStudent.total}</span> <span style="font-size:12px; color:#7f8c8d;">(${topStudent.name} - ${lbl} ${topStudent.group})</span></p>
+                <p style="margin-bottom:0;"><strong>نزمترین نمرە:</strong> <span style="color:#e74c3c; font-size:16px;">${lowestStudent.total}</span> <span style="font-size:12px; color:#7f8c8d;">(${lowestStudent.name} - ${lbl} ${lowestStudent.group})</span></p>
+            </div>
+        `;
+    }
+
     function closeModal(modalId) { document.getElementById(modalId).style.display = "none"; }
     window.onclick = function(event) {
         if (event.target.classList.contains("modal")) event.target.style.display = "none";
     }
 
-    // 1. ناردنی فایلەکە بۆ تێلیگرام
-    function sendBackupToTelegram() {
+    function openSendModal() {
         if(!currentMode) return;
-        
-        saveState(); 
-        const tgBtn = document.getElementById("tgSendBtn");
+        saveState();
+        document.getElementById('backupNote').value = ''; 
+        document.getElementById('sendModal').style.display = 'block';
+    }
+
+    function confirmSendToTelegram() {
+        const tgBtn = document.getElementById("confirmTgBtn");
         tgBtn.innerText = "⏳ چاوەڕێبە... خەریکی ناردنە";
 
         let allBackupData = {};
@@ -623,10 +848,16 @@
         let blob = new Blob([jsonData], {type: 'application/json'});
         
         let dateStr = new Date().toLocaleDateString('en-GB').replace(/\//g, '-');
+        
+        let note = document.getElementById('backupNote').value.trim();
+        let captionText = `📊 یەدەکی نمرەکانی فیزیا\n\n`;
+        if(note !== "") captionText += `📝 تێبینی: ${note}\n\n`;
+        captionText += `ئەم فایلە دابەزێنە و کاتێک ویستت داتاکان بگەڕێنیتەوە، لەناو ئەپەکە کلیک لە (گەڕانەوە) بکە و ئەم فایلە هەڵبژێرە.`;
+
         let formData = new FormData();
         formData.append('chat_id', TG_CHAT_ID);
         formData.append('document', blob, `Physics_Backup_${dateStr}.json`);
-        formData.append('caption', `📊 یەدەکی نمرەکانی فیزیا (قوتابخانە و پەیمانگا)\n\nئەم فایلە دابەزێنە و کاتێک ویستت داتاکان بگەڕێنیتەوە، لەناو ئەپەکە کلیک لە (هێنانەوەی یەدەک) بکە و ئەم فایلە هەڵبژێرە.`);
+        formData.append('caption', captionText);
 
         fetch(`https://api.telegram.org/bot${TG_BOT_TOKEN}/sendDocument`, {
             method: 'POST',
@@ -634,7 +865,8 @@
         })
         .then(res => res.json())
         .then(res => {
-            tgBtn.innerText = "📤 ناردنی یەدەک بۆ تێلیگرام";
+            tgBtn.innerText = "بەردەوام بە لە ناردن";
+            closeModal('sendModal');
             if(res.ok) {
                 alert("✅ فایلەکە بە سەرکەوتوویی نێردرا بۆ تێلیگرام!");
             } else {
@@ -642,12 +874,12 @@
             }
         })
         .catch(err => {
-            tgBtn.innerText = "📤 ناردنی یەدەک بۆ تێلیگرام";
+            tgBtn.innerText = "بەردەوام بە لە ناردن";
+            closeModal('sendModal');
             alert("❌ کێشەیەک هەیە، دڵنیابە لە هێڵی ئینتەرنێت.");
         });
     }
 
-    // 2. هێنانەوەی یەدەک
     function triggerRestore() {
         document.getElementById("backupFileInput").click();
     }
@@ -675,7 +907,7 @@
                 }
 
                 if(restoredCount > 0) {
-                    alert("✅ یەدەگەکە بە سەرکەوتوویی گەڕایەوە! ئەپەکە نوێ دەبێتەوە...");
+                    alert("✅ داتاکان بە سەرکەوتوویی گەڕانەوە! ئەپەکە نوێ دەبێتەوە...");
                     location.reload(); 
                 } else {
                     alert("⚠️ فایلەکە هیچ داتایەکی فیزیای تێدا نەبوو!");
