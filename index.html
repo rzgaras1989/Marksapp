@@ -18,7 +18,6 @@
             border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); box-sizing: border-box;
         }
         
-        /* سەردێڕی ناوەڕاست */
         h2 { text-align: center; color: #2c3e50; border-bottom: 2px solid #3498db; padding-bottom: 5px; margin-top: 0; font-size: 22px; }
         
         .mode-btn {
@@ -131,7 +130,6 @@
     </button>
 </div>
 
-<!-- مێنیوی هەڵبژاردنی ئامار -->
 <div id="statsMenu" class="container" style="margin-top: 30px; border: none; box-shadow: none; background: transparent;">
     <h2 style="border: none; margin-bottom: 40px;">بەشی ئامار</h2>
     
@@ -148,7 +146,6 @@
     <button class="btn-restore" style="width: 100%; margin-top: 10px; padding: 15px; font-size: 18px;" onclick="goBackToMenuFromStats()">🔙 گەڕانەوە</button>
 </div>
 
-<!-- شوێنی کارکردنی ئامار -->
 <div id="statsWorkspace" class="container">
     <div class="header-bar">
         <button class="back-btn" onclick="goBackToStatsMenu()">🔙</button>
@@ -247,7 +244,6 @@
     </div>
 </div>
 
-<!-- پەنجەرەی ناردن بۆ تێلیگرام -->
 <div id="sendModal" class="modal">
     <div class="modal-content">
         <span class="close-btn" onclick="closeModal('sendModal')">&times;</span>
@@ -335,7 +331,6 @@
         classSelect.value = '';
         document.getElementById("workspace").style.display = "none";
         
-        // ئێستا پۆلەکانی 10، 11، 12 بۆ هەردووکیان دیار دەبێت
         if(mode === 'school') {
             document.getElementById('modeTitle').innerText = '🏫 قوتابخانە';
             groupSelect.innerHTML = `<option value="" disabled selected>لق...</option>` + 
@@ -352,7 +347,6 @@
         document.getElementById('mainMenu').style.display = 'block';
     }
 
-    // بەشی مێنیوی ئامار
     function openStatsMenu() {
         document.getElementById('mainMenu').style.display = 'none';
         document.getElementById('statsMenu').style.display = 'block';
@@ -538,6 +532,7 @@
         element.addEventListener('contextmenu', (e) => { e.preventDefault(); start(e); });
     }
 
+    // لێرەدا فۆکەسی ئۆتۆماتیک (this.select()) زیاد کرا بۆ ئاسان سڕینەوە
     function addColumn(colName = null, shouldSave = true) {
         if(colName === null) {
             let currentCols = document.querySelectorAll(".grade-header").length;
@@ -548,7 +543,7 @@
         const addColTh = document.getElementById("addColTh");
         const newTh = document.createElement("th");
         newTh.className = "grade-col grade-header";
-        newTh.innerHTML = `<input type="text" value="${colName}">`;
+        newTh.innerHTML = `<input type="text" value="${colName}" onfocus="this.select()">`;
         attachLongPress(newTh, 'col');
         theadTr.insertBefore(newTh, addColTh);
         
@@ -557,7 +552,7 @@
                 const emptyTd = tr.lastElementChild;
                 const newTd = document.createElement("td");
                 newTd.className = "grade-col";
-                newTd.innerHTML = `<input type="number" max="999">`;
+                newTd.innerHTML = `<input type="number" max="999" onfocus="this.select()">`;
                 tr.insertBefore(newTd, emptyTd);
             });
             saveState();
@@ -573,13 +568,14 @@
         attachLongPress(tdNum, 'row'); tr.appendChild(tdNum);
 
         const tdName = document.createElement("td"); tdName.className = "student-name";
-        tdName.innerHTML = `<input type="text" value="${nameVal}">`; tr.appendChild(tdName);
+        tdName.innerHTML = `<input type="text" value="${nameVal}" onfocus="this.select()">`; 
+        tr.appendChild(tdName);
         
         let numGrades = document.querySelectorAll(".grade-header").length;
         for(let i = 0; i < numGrades; i++) {
             const tdGrade = document.createElement("td"); tdGrade.className = "grade-col";
             let gVal = (grades[i] !== undefined) ? grades[i] : "";
-            tdGrade.innerHTML = `<input type="number" max="999" value="${gVal}">`;
+            tdGrade.innerHTML = `<input type="number" max="999" value="${gVal}" onfocus="this.select()">`;
             tr.appendChild(tdGrade);
         }
         const tdEmpty = document.createElement("td"); tdEmpty.style.border = "none"; tdEmpty.style.width = "30px";
@@ -758,7 +754,6 @@
         document.getElementById("rankModal").style.display = "block";
     }
 
-    // دروستکردنی ئاماری گشتی
     function generateStats() {
         const y = document.getElementById('statsYearSelect').value;
         const c = document.getElementById('statsClassSelect').value;
@@ -805,17 +800,59 @@
         let avgGrade = (sumGrades / studentCount).toFixed(2);
         
         allStudents.sort((a,b) => b.total - a.total);
-        let topStudent = allStudents[0];
-        let lowestStudent = allStudents[allStudents.length - 1];
+        
+        // یەکەمەکان دەرچووان و کەوتووان (بەپێی مەرجی 50 نمرە بۆ دەرچوون)
+        let maxGrade = allStudents[0].total;
+        let lowestGrade = allStudents[allStudents.length - 1].total;
+        
+        let topStudents = allStudents.filter(s => s.total === maxGrade);
+        let lowestStudents = allStudents.filter(s => s.total === lowestGrade);
+        
+        let passedStudents = allStudents.filter(s => s.total >= 50);
+        let failedStudents = allStudents.filter(s => s.total < 50);
+
+        let passRate = ((passedStudents.length / studentCount) * 100).toFixed(1);
+        let failRate = ((failedStudents.length / studentCount) * 100).toFixed(1);
 
         let lbl = currentStatsMode === 'school' ? 'لق' : 'گروپ';
+        let topNames = topStudents.map(s => `${s.name} (${lbl} ${s.group})`).join('، ');
+        let lowestNames = lowestStudents.map(s => `${s.name} (${lbl} ${s.group})`).join('، ');
+        
+        let passNamesList = passedStudents.map(s => `${s.name} (${s.total})`).join('، ');
+        let failNamesList = failedStudents.map(s => `${s.name} (${s.total})`).join('، ');
+
+        if(passNamesList === "") passNamesList = "هیچ قوتابییەک سەرکەوتوو نەبووە.";
+        if(failNamesList === "") failNamesList = "هیچ قوتابییەک دەرنەچووە (هەمووان سەرکەوتوون).";
+
         resultArea.innerHTML = `
             <div style="background:#f8f9fa; border:1px solid #bdc3c7; border-radius:8px; padding:15px; margin-bottom:20px;">
                 <h4 style="margin-top:0; color:#2c3e50; border-bottom:1px solid #bdc3c7; padding-bottom:10px;">📊 پوختەی ئامار</h4>
-                <p style="margin-bottom:8px;"><strong>کۆی قوتابیان:</strong> <span style="color:#2980b9; font-size:16px;">${studentCount}</span> قوتابی</p>
+                
+                <div style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:15px;">
+                   <div style="flex:1; min-width:100px; background:#eaf1f8; padding:10px; border-radius:6px; text-align:center;">
+                       <strong>کۆی گشتی</strong><br><span style="font-size:20px; color:#2980b9;">${studentCount}</span>
+                   </div>
+                   <div style="flex:1; min-width:100px; background:#e9f7ef; padding:10px; border-radius:6px; text-align:center;">
+                       <strong>دەرچوون (${passRate}%)</strong><br><span style="font-size:20px; color:#27ae60;">${passedStudents.length}</span>
+                   </div>
+                   <div style="flex:1; min-width:100px; background:#fdedec; padding:10px; border-radius:6px; text-align:center;">
+                       <strong>دەرنەچوون (${failRate}%)</strong><br><span style="font-size:20px; color:#e74c3c;">${failedStudents.length}</span>
+                   </div>
+                </div>
+
                 <p style="margin-bottom:8px;"><strong>تێکڕای گشتی نمرەکان:</strong> <span style="color:#8e44ad; font-size:16px;">${avgGrade}</span></p>
-                <p style="margin-bottom:8px;"><strong>بەرزترین نمرە:</strong> <span style="color:#27ae60; font-size:16px;">${topStudent.total}</span> <span style="font-size:12px; color:#7f8c8d;">(${topStudent.name} - ${lbl} ${topStudent.group})</span></p>
-                <p style="margin-bottom:0;"><strong>نزمترین نمرە:</strong> <span style="color:#e74c3c; font-size:16px;">${lowestStudent.total}</span> <span style="font-size:12px; color:#7f8c8d;">(${lowestStudent.name} - ${lbl} ${lowestStudent.group})</span></p>
+                <p style="margin-bottom:8px;"><strong>بەرزترین نمرە (${maxGrade}):</strong> <span style="font-size:13px; color:#27ae60;">${topNames}</span></p>
+                <p style="margin-bottom:15px;"><strong>نزمترین نمرە (${lowestGrade}):</strong> <span style="font-size:13px; color:#e74c3c;">${lowestNames}</span></p>
+                
+                <details style="margin-bottom:10px; background:#fff; padding:10px; border:1px solid #bdc3c7; border-radius:6px;">
+                    <summary style="font-weight:bold; color:#27ae60; cursor:pointer;">پێڕستی دەرچووان (٥٠ بەسەرەوە)</summary>
+                    <p style="font-size:13px; line-height:1.6; margin-top:10px; color:#2c3e50;">${passNamesList}</p>
+                </details>
+                
+                <details style="background:#fff; padding:10px; border:1px solid #bdc3c7; border-radius:6px;">
+                    <summary style="font-weight:bold; color:#e74c3c; cursor:pointer;">پێڕستی دەرنەچووان (خوار ٥٠)</summary>
+                    <p style="font-size:13px; line-height:1.6; margin-top:10px; color:#2c3e50;">${failNamesList}</p>
+                </details>
             </div>
         `;
     }
@@ -894,14 +931,28 @@
                 let data = JSON.parse(e.target.result);
                 let restoredCount = 0;
                 
+                // سڕینەوەی داتاکانی ئێستا پێش گەڕاندنەوە
                 for (let i = localStorage.length - 1; i >= 0; i--) {
                     let key = localStorage.key(i);
                     if (key.startsWith('physics_')) localStorage.removeItem(key);
                 }
 
+                // گەڕاندنەوە و چارەسەرکردنی کێشەی نەگەڕانەوەی فایلە کۆنەکان
                 for (let key in data) {
                     if (key.startsWith('physics_')) {
-                        localStorage.setItem(key, JSON.stringify(data[key]));
+                        let newKey = key;
+                        let parts = key.split('_');
+                        
+                        // ئەگەر فایلەکە زۆر کۆن بێت و فۆرماتەکەی (physics_10_A) بێت
+                        if (parts.length === 3) {
+                            newKey = `physics_2026_school_${parts[1]}_${parts[2]}`;
+                        } 
+                        // ئەگەر فایلەکە هی ئەپدەیتەکەی پێشوو بێت و فۆرماتەکەی (physics_school_10_A) بێت
+                        else if (parts.length === 4 && (parts[1] === 'school' || parts[1] === 'institute')) {
+                            newKey = `physics_2026_${parts[1]}_${parts[2]}_${parts[3]}`;
+                        }
+                        
+                        localStorage.setItem(newKey, JSON.stringify(data[key]));
                         restoredCount++;
                     }
                 }
