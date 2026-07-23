@@ -760,7 +760,7 @@
         }
     }
 
-    // --- بەشی گەڕان و ڕیزبەندی ---
+    // --- بەشی گەڕان و ڕیزبەندی (ڕێکخراوە بەمەبەستی پلەی دروست) ---
     function executeSearch() {
         let query = document.getElementById("searchInput").value.trim().toLowerCase();
         if(!query) { alert("تکایە ناوی قوتابی بنوسە!"); return; }
@@ -779,24 +779,37 @@
                 let groupDataMap = {}; 
                 let groups = getStoredGroups(y, modeObj.id, c);
 
+                let validColsCount = 0;
+                groups.forEach(g => {
+                    let data = JSON.parse(localStorage.getItem(`physics_${y}_${modeObj.id}_${c}_${g}`));
+                    if(data && data.rows) {
+                        data.rows.forEach(row => {
+                            row.grades.forEach((grade, index) => {
+                                if(grade !== undefined && grade !== null && grade.toString().trim() !== "") {
+                                    if(index + 1 > validColsCount) validColsCount = index + 1;
+                                }
+                            });
+                        });
+                    }
+                });
+
                 groups.forEach(g => {
                     let data = JSON.parse(localStorage.getItem(`physics_${y}_${modeObj.id}_${c}_${g}`));
                     groupDataMap[g] = [];
                     if(data && data.rows) {
-                        let numExams = data.cols.length;
                         data.rows.forEach(row => {
                             if(row.name.trim() !== "") {
                                 let prevTotal = 0; let currTotal = 0;
-                                row.grades.forEach((grade, index) => {
-                                    let num = parseFloat(grade) || 0;
+                                for(let i = 0; i < validColsCount; i++) {
+                                    let num = parseFloat(row.grades[i]) || 0;
                                     currTotal += num;
-                                    if(numExams > 1 && index < numExams - 1) {
+                                    if(i < validColsCount - 1) {
                                         prevTotal += num;
-                                    } else if (numExams <= 1) {
+                                    } else if (validColsCount <= 1) {
                                         prevTotal += num;
                                     }
-                                });
-                                let stuObj = { name: row.name, group: g, classLvl: c, mode: modeObj, grades: row.grades, cols: data.cols, total: currTotal, prevTotal: prevTotal, numExams: numExams };
+                                }
+                                let stuObj = { name: row.name, group: g, classLvl: c, mode: modeObj, grades: row.grades, cols: data.cols, total: currTotal, prevTotal: prevTotal, numExams: validColsCount };
                                 allInGrade.push(stuObj);
                                 groupDataMap[g].push(stuObj);
                             }
@@ -805,11 +818,26 @@
                 });
 
                 allInGrade.sort((a, b) => b.prevTotal - a.prevTotal);
-                allInGrade.forEach((stu, idx) => stu.prevRank = idx + 1);
+                let pRank = 1;
+                allInGrade.forEach((stu, idx) => {
+                    if(idx > 0 && stu.prevTotal === allInGrade[idx-1].prevTotal) {
+                        stu.prevRank = pRank;
+                    } else {
+                        pRank = idx + 1;
+                        stu.prevRank = pRank;
+                    }
+                });
 
                 allInGrade.sort((a, b) => b.total - a.total);
+                let cRank = 1;
                 allInGrade.forEach((stu, idx) => {
-                    stu.genRank = idx + 1;
+                    if(idx > 0 && stu.total === allInGrade[idx-1].total) {
+                        stu.genRank = cRank;
+                    } else {
+                        cRank = idx + 1;
+                        stu.genRank = cRank;
+                    }
+                    
                     if(stu.numExams <= 1) {
                         stu.rankDiff = null;
                     } else {
@@ -819,7 +847,15 @@
 
                 groups.forEach(g => {
                     groupDataMap[g].sort((a, b) => b.total - a.total);
-                    groupDataMap[g].forEach((stu, idx) => stu.groupRank = idx + 1);
+                    let gRank = 1;
+                    groupDataMap[g].forEach((stu, idx) => {
+                        if(idx > 0 && stu.total === groupDataMap[g][idx-1].total) {
+                            stu.groupRank = gRank;
+                        } else {
+                            gRank = idx + 1;
+                            stu.groupRank = gRank;
+                        }
+                    });
                 });
 
                 allInGrade.forEach(stu => {
@@ -891,23 +927,36 @@
         const groups = getStoredGroups(y, currentMode, c);
         let allStudents = [];
 
+        let validColsCount = 0;
+        groups.forEach(g => {
+            let data = JSON.parse(localStorage.getItem(`physics_${y}_${currentMode}_${c}_${g}`));
+            if(data && data.rows) {
+                data.rows.forEach(row => {
+                    row.grades.forEach((grade, index) => {
+                        if(grade !== undefined && grade !== null && grade.toString().trim() !== "") {
+                            if(index + 1 > validColsCount) validColsCount = index + 1;
+                        }
+                    });
+                });
+            }
+        });
+
         groups.forEach(g => {
             let data = JSON.parse(localStorage.getItem(`physics_${y}_${currentMode}_${c}_${g}`));
             if(data && data.rows && data.cols.length > 0) {
-                let numExams = data.cols.length;
                 data.rows.forEach(row => {
                     if(row.name.trim() !== "") {
                         let prevTotal = 0; let currTotal = 0;
-                        row.grades.forEach((grade, index) => {
-                            let num = parseFloat(grade) || 0;
+                        for(let i = 0; i < validColsCount; i++) {
+                            let num = parseFloat(row.grades[i]) || 0;
                             currTotal += num;
-                            if(numExams > 1 && index < numExams - 1) {
+                            if(i < validColsCount - 1) {
                                 prevTotal += num;
-                            } else if (numExams <= 1) {
+                            } else if (validColsCount <= 1) {
                                 prevTotal += num;
                             }
-                        });
-                        allStudents.push({ name: row.name, group: g, prevTotal: prevTotal, currTotal: currTotal, numExams: numExams });
+                        }
+                        allStudents.push({ name: row.name, group: g, prevTotal: prevTotal, currTotal: currTotal, numExams: validColsCount });
                     }
                 });
             }
@@ -916,11 +965,26 @@
         if(allStudents.length === 0) { alert("هیچ نمرەیەک تۆمار نەکراوە بۆ ئەم قۆناغە!"); return; }
 
         allStudents.sort((a, b) => b.prevTotal - a.prevTotal);
-        allStudents.forEach((student, index) => student.prevRank = index + 1);
+        let pRank = 1;
+        allStudents.forEach((student, index) => {
+            if(index > 0 && student.prevTotal === allStudents[index-1].prevTotal) {
+                student.prevRank = pRank;
+            } else {
+                pRank = index + 1;
+                student.prevRank = pRank;
+            }
+        });
 
         allStudents.sort((a, b) => b.currTotal - a.currTotal);
+        let cRank = 1;
         allStudents.forEach((student, index) => {
-            student.currRank = index + 1;
+            if(index > 0 && student.currTotal === allStudents[index-1].currTotal) {
+                student.currRank = cRank;
+            } else {
+                cRank = index + 1;
+                student.currRank = cRank;
+            }
+            
             if(student.numExams <= 1) {
                 student.rankDiff = null;
             } else {
@@ -958,7 +1022,7 @@
         document.getElementById("rankModal").style.display = "block";
     }
 
-    // --- بەشی ئاماری پێشکەوتوو (تایبەت تەنها بە هەر تاقیکردنەوەیەک بە جیا) ---
+    // --- بەشی ئاماری پێشکەوتوو ---
     function generateStats() {
         const y = document.getElementById('statsYearSelect').value;
         const c = document.getElementById('statsClassSelect').value;
@@ -993,7 +1057,6 @@
             return;
         }
 
-        // وەرگرتنی نمرەی دەرچوون بۆ هەر تاقیکردنەوەیەک ئەگەر پێشتر گۆڕدرابێت (گرنگە بۆ ئەوەی فوکەس لەدەست نەدەیت لەکاتی نووسین)
         let activeId = document.activeElement ? document.activeElement.id : null;
         let passMarks = [];
         
@@ -1002,7 +1065,7 @@
             if(existingInput) {
                 passMarks[i] = parseFloat(existingInput.value) || 0;
             } else {
-                passMarks[i] = 50; // بڕی بنەڕەتی نمرەی دەرچوون (٥٠)ە
+                passMarks[i] = 50;
             }
         }
 
