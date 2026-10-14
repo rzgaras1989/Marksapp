@@ -1216,8 +1216,8 @@
         let infoEl = document.getElementById('sendModeInfo');
         if (infoEl) {
             infoEl.innerText = (currentMode === 'school')
-                ? '🏫 تەنها بەشی قوتابخانە دەنێردرێت: JSON + PDFی هەر پۆلێک بە جیا'
-                : '🏢 تەنها بەشی پەیمانگا دەنێردرێت: JSON + PDFی پۆلی ١٢';
+                ? '🏫 تەنها بەشی قوتابخانە دەنێردرێت: JSON + PDF + Excel (PDF و Excel بۆ هەر پۆلێک بە جیا)'
+                : '🏢 تەنها بەشی پەیمانگا دەنێردرێت: JSON + PDF + Excel ی پۆلی ١٢';
         }
         document.getElementById('sendModal').style.display = 'block';
     }
@@ -1348,7 +1348,7 @@
             `<th style="${thStyle}">کۆ</th><th style="${thStyle}">ڕ.گشتی</th>`;
 
         let bodyHtml = rows.map((r, i) => {
-            let bg = (i % 2 === 0) ? '#ffffff' : '#f4f8fb';
+            let bg = (i % 2 === 0) ? '#d6eaf8' : '#fcf3cf';
             let gradeCells = cols.map((cn, gi) => {
                 let hasVal = (r.grades[gi] !== undefined && r.grades[gi] !== null && String(r.grades[gi]).trim() !== "");
                 let v = hasVal ? escapeHtml(r.grades[gi]) : '-';
@@ -1435,6 +1435,49 @@
         return pdf.output('blob');
     }
 
+    // دروستکردنی یەک فایلی Excel بۆ یەک پۆل (هەر لقێک شیتی جیا)
+    function buildClassExcelBlob(y, mode, c) {
+        const blocks = collectClassData(y, mode, c);
+        if (blocks.length === 0) return null;
+
+        if (typeof XLSX === 'undefined') {
+            throw new Error('کتێبخانەی ئێکسڵ بار نەبووە، هێڵی ئینتەرنێت بپشکنە و پەڕەکە نوێ بکەرەوە');
+        }
+
+        const lbl = (mode === 'school') ? 'لق' : 'گروپ';
+        const wb = XLSX.utils.book_new();
+        let usedNames = {};
+
+        blocks.forEach(blk => {
+            let aoa = [['ژ', 'ناوی قوتابی'].concat(blk.cols, ['کۆ', 'ڕ.گشتی'])];
+            blk.rows.forEach((r, i) => {
+                let gradeVals = blk.cols.map((cn, gi) => {
+                    let v = r.grades[gi];
+                    if (v === undefined || v === null || String(v).trim() === "") return null;
+                    let n = parseFloat(v);
+                    return isNaN(n) ? String(v) : n;
+                });
+                aoa.push([i + 1, r.name].concat(gradeVals, [r.total, r.rank]));
+            });
+
+            let ws = XLSX.utils.aoa_to_sheet(aoa);
+            ws['!cols'] = [{ wch: 5 }, { wch: 28 }].concat(blk.cols.map(() => ({ wch: 8 })), [{ wch: 8 }, { wch: 9 }]);
+
+            let sheetName = `${lbl} ${blk.group}`.replace(/[\\\/\?\*\[\]:]/g, '').slice(0, 28);
+            if (usedNames[sheetName]) {
+                usedNames[sheetName]++;
+                sheetName = sheetName + '_' + usedNames[sheetName];
+            } else {
+                usedNames[sheetName] = 1;
+            }
+            XLSX.utils.book_append_sheet(wb, ws, sheetName);
+        });
+
+        wb.Workbook = { Views: [{ RTL: true }] };
+        let wbout = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+        return new Blob([wbout], { type: 'application/octet-stream' });
+    }
+
     async function confirmSendToTelegram() {
         const tgBtn = document.getElementById("confirmTgBtn");
 
@@ -1489,18 +1532,17 @@
                 return new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
             }, `Physics_Backup_${modeCode}_${dateStr}.json`, jsonCaption);
 
-            // ٢. فایلی ئێکسڵ (ئەو خشتەیەی ئێستا کراوەیە)
-            if (document.getElementById('workspace').style.display === 'block') {
-                await runSend('Excel', async () => generateExcelBlob(),
-                    `Physics_Table_${modeCode}_${dateStr}.xlsx`,
-                    `📗 خشتەی ئێکسڵ - ${modeTitle}\n\n` + noteText);
-            }
-
-            // ٣. فایلی PDF: هەر پۆلێک بە جیا
+            // ٢. فایلی PDF و فایلی Excel: هەر پۆلێک بە جیا
             for (const c of classesToSend) {
+                let capText = `${modeTitle} - پۆلی ${getClassName(c)} - ${y}\n\n` + noteText;
+
                 await runSend(`PDF پۆلی ${getClassName(c)}`, () => buildClassPdfBlob(y, mode, c),
                     `Physics_${modeCode}_Class${c}_${y}_${dateStr}.pdf`,
-                    `📄 ${modeTitle} - پۆلی ${getClassName(c)} - ${y}\n\n` + noteText);
+                    `📄 ` + capText);
+
+                await runSend(`Excel پۆلی ${getClassName(c)}`, async () => buildClassExcelBlob(y, mode, c),
+                    `Physics_${modeCode}_Class${c}_${y}_${dateStr}.xlsx`,
+                    `📗 ` + capText);
             }
 
             let msg = "";
