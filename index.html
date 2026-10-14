@@ -11,6 +11,13 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 
+    <!-- لێرەدا فایلی PDF لابرا و بە فایلی ئێکسڵ (SheetJS) گۆڕرا بۆ ئەوەی بە تەواوی بێ کێشە بێت -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+    <!-- کتێبخانەکانی دروستکردنی PDF بۆ ناردنی هەر پۆلێک بە جیا بۆ تێلیگرام -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
     <style>
         body { font-family: Arial, sans-serif; background-color: #f0f4f8; margin: 0; padding: 10px; }
         .container {
@@ -80,8 +87,21 @@
         tbody tr:nth-child(even) { background-color: #ffffff; }
         tbody tr:nth-child(odd) { background-color: #f4f8fb; }
         
+        /* جێگیرکردنی ناو و ژمارە لەکاتی سکرۆڵ (Sticky) */
+        th.row-number, td.row-number {
+            position: sticky; right: 0; z-index: 2;
+        }
+        th.student-name, td.student-name {
+            position: sticky; right: 55px; z-index: 2;
+            border-left: 1px solid #bdc3c7;
+        }
+        thead th.row-number, thead th.student-name { z-index: 3; }
+        th.row-number, th.student-name { background-color: #dfe6e9; }
+        tbody tr:nth-child(even) td.row-number, tbody tr:nth-child(even) td.student-name { background-color: #ffffff; }
+        tbody tr:nth-child(odd) td.row-number, tbody tr:nth-child(odd) td.student-name { background-color: #f4f8fb; }
+
         /* یەکخستنی ژمارەی ڕیز و خانەی سڕینەوە */
-        .row-number { width: 55px; background-color: #dfe6e9; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 4px; height: 100%; box-sizing: border-box; }
+        .row-number { width: 55px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 4px; height: 100%; box-sizing: border-box; }
         .student-name { width: 150px; } 
         .grade-col { width: 35px; } 
         
@@ -107,7 +127,7 @@
         .student-card h4 { margin: 0 0 8px 0; color: #000; font-size: 18px; font-weight: bold; }
         .student-info-line { font-size: 15px; color: #000; margin-bottom: 15px; font-weight: bold; }
         
-        .grades-table-mini { width: 100%; border-collapse: collapse; font-size: 14px; margin-bottom: 15px; }
+        .grades-table-mini { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 14px; margin-bottom: 15px; }
         .grades-table-mini th { background: #dfe6e9; padding: 8px 2px; border: 1px solid #bdc3c7; color: #000; text-align: center;}
         .grades-table-mini td { padding: 8px 2px; border: 1px solid #bdc3c7; font-weight: bold; color: #000; text-align: center;}
 
@@ -209,10 +229,7 @@
     <div class="controls-row">
         <select id="statsYearSelect" class="unified-control" onchange="generateStats()"></select>
         <select id="statsClassSelect" class="unified-control" onchange="generateStats()">
-            <option value="" disabled selected>پۆل...</option>
-            <option value="10">پۆلی 10</option>
-            <option value="11">پۆلی 11</option>
-            <option value="12">پۆلی 12</option>
+            <!-- لێرەدا پۆلەکان بەپێی جۆری ئامارەکە زیاد دەکرێن -->
         </select>
         <select id="statsGroupSelect" class="unified-control" onchange="generateStats()"></select>
     </div>
@@ -307,6 +324,7 @@
     <div class="modal-content">
         <span class="close-btn" onclick="closeModal('sendModal')">&times;</span>
         <h3 class="modal-title">📤 ناردنی داتا بۆ تێلیگرام</h3>
+        <p id="sendModeInfo" style="text-align:center; font-weight:bold; color:#e67e22; font-size:14px; margin: 0 0 12px 0;"></p>
         <textarea id="backupNote" rows="4" style="width:100%; border-radius:6px; padding:10px; border:1px solid #bdc3c7; font-family: Arial; font-weight: bold; outline:none; box-sizing:border-box;" placeholder="تێبینی خۆت لێرە بنوسە (بۆ نموونە: نمرەکانی مانگی ١٠ی پۆلی ١٢)..."></textarea>
         <button id="confirmTgBtn" class="btn-telegram" style="width:100%; margin-top:15px; font-size: 16px;" onclick="confirmSendToTelegram()">بەردەوام بە لە ناردن</button>
     </div>
@@ -356,15 +374,26 @@
         }
     }
 
+    // پاککردنەوەی ئەنجامەکانی بەشی پێشوو، بۆ ئەوەی هیچ پەیوەندییەک لە نێوان قوتابخانە و پەیمانگا نەمێنێت
+    function resetSectionState() {
+        document.getElementById('searchInput').value = '';
+        document.getElementById('searchResultsContainer').innerHTML = '';
+        document.getElementById('rankTableBody').innerHTML = '';
+        document.getElementById('searchModal').style.display = 'none';
+        document.getElementById('rankModal').style.display = 'none';
+        document.getElementById('workspace').style.display = 'none';
+    }
+
     function openSchoolGradeScreen() {
         currentMode = 'school';
+        resetSectionState();
         document.getElementById('mainMenu').style.display = 'none';
         document.getElementById('gradeScreen').style.display = 'block';
     }
 
-    // پەیمانگا ڕاستەوخۆ دەچێتە پۆلی ١٢
     function openInstituteWorkspace() {
         currentMode = 'institute';
+        resetSectionState();
         document.getElementById('mainMenu').style.display = 'none';
         openWorkspace('12');
     }
@@ -381,15 +410,31 @@
         
         document.getElementById('statsModeTitle').innerText = mode === 'school' ? 'ئاماری قوتابخانە' : 'ئاماری پەیمانگا';
         
+        let clsSelect = document.getElementById('statsClassSelect');
+        if (mode === 'school') {
+            clsSelect.innerHTML = `<option value="" disabled selected>پۆل...</option>
+                                   <option value="10">پۆلی 10</option>
+                                   <option value="11">پۆلی 11</option>
+                                   <option value="12">پۆلی 12</option>`;
+            clsSelect.value = '';
+        } else {
+            // چارەسەر: خۆی تۆماتیکی پۆلی ١٢ هەڵدەبژێرێت چونکە تەنها پۆلی ١٢ هەیە لە پەیمانگا
+            clsSelect.innerHTML = `<option value="12" selected>پۆلی 12</option>`;
+            clsSelect.value = '12';
+        }
+        
         let grpSelect = document.getElementById('statsGroupSelect');
         let groups = mode === 'school' ? defaultSchoolGroups : defaultInstituteGroups;
         let lbl = mode === 'school' ? 'لق' : 'گروپ';
         
-        grpSelect.innerHTML = `<option value="" disabled selected>${lbl}...</option><option value="گشتی">گشتی (هەموو)</option>` + 
+        grpSelect.innerHTML = `<option value="" disabled selected>${lbl}...</option><option value="گشتی">گشتی (هەموو لویەکان)</option>` + 
             groups.map(g => `<option value="${g}">${g}</option>`).join('');
             
         document.getElementById('statsResultArea').innerHTML = '';
-        document.getElementById('statsClassSelect').value = '';
+        if (mode === 'institute') {
+            // ئەگەر پەیمانگا بوو، با ڕاستەوخۆ ئامارەکەش دەست پێبکات
+            // بەڵام با گروپیش هەڵبژێرێت
+        }
     }
 
     function openWorkspace(c) {
@@ -767,14 +812,17 @@
         let y = document.getElementById("gradeYearSelect").value;
 
         let results = [];
-        let classes = ['10', '11', '12'];
         let modes = [
             { id: 'school', title: 'قوتابخانە', lbl: 'لق' },
             { id: 'institute', title: 'پەیمانگا', lbl: 'گروپ' }
         ];
 
+        // تەنها بەشی ئێستا (قوتابخانە یان پەیمانگا) دەگەڕێت، هیچ پەیوەندییەک لە نێوانیاندا نییە
+        modes = modes.filter(m => m.id === currentMode);
+
         modes.forEach(modeObj => {
-            classes.forEach(c => {
+            let classesToCheck = modeObj.id === 'school' ? ['10', '11', '12'] : ['12'];
+            classesToCheck.forEach(c => {
                 let allInGrade = []; 
                 let groupDataMap = {}; 
                 let groups = getStoredGroups(y, modeObj.id, c);
@@ -1022,7 +1070,7 @@
         document.getElementById("rankModal").style.display = "block";
     }
 
-    // --- بەشی ئاماری پێشکەوتوو ---
+    // --- بەشی ئاماری پێشکەوتوو (ڕێکخراو بە ئۆتۆماتیکی دەرچوون) ---
     function generateStats() {
         const y = document.getElementById('statsYearSelect').value;
         const c = document.getElementById('statsClassSelect').value;
@@ -1061,11 +1109,24 @@
         let passMarks = [];
         
         for(let i = 0; i < cols.length; i++) {
+            let maxScore = 0;
+            allStudents.forEach(stu => {
+                let gradeStr = stu.grades[i];
+                if(gradeStr !== undefined && gradeStr.trim() !== "") {
+                    let num = parseFloat(gradeStr);
+                    if(num > maxScore) maxScore = num;
+                }
+            });
+            
+            let estimatedTotal = maxScore === 0 ? 10 : Math.ceil(maxScore / 10) * 10;
+            if (estimatedTotal === 0) estimatedTotal = 10;
+            let autoPassMark = estimatedTotal / 2;
+
             let existingInput = document.getElementById(`passMark_${i}`);
             if(existingInput) {
-                passMarks[i] = parseFloat(existingInput.value) || 0;
+                passMarks[i] = parseFloat(existingInput.value) || autoPassMark;
             } else {
-                passMarks[i] = 50;
+                passMarks[i] = autoPassMark;
             }
         }
 
@@ -1074,7 +1135,7 @@
                 <h4 style="margin-top:0; color:#2c3e50; border-bottom:1px solid #bdc3c7; padding-bottom:10px; text-align:center;">📊 ئاماری تاقیکردنەوەکان</h4>
                 
                 <p style="font-size: 13px; color: #7f8c8d; text-align: center; margin-bottom: 15px;">
-                    تێبینی: دەتوانیت (نمرەی دەرچوون) بۆ هەر تاقیکردنەوەیەک بە ئارەزووی خۆت بگۆڕیت (بۆ نموونە ئەگەر تاقیکردنەوەیەک لەسەر ٢٤ بێت، بیکە بە ١٢).
+                    تێبینی: سیستەمەکە ڕاستەوخۆ نیوەی نمرەی تاقیکردنەوەکەی کردۆتە نمرەی دەرچوون، بەڵام دەتوانیت دەستکاری بکەیت.
                 </p>
 
                 <div style="overflow-x:auto;">
@@ -1143,60 +1204,316 @@
         }
     }
 
-    // --- بەشی تێلیگرام و یەدەگ ---
+    // --- بەشی تێلیگرام، یەدەگ و ناردنی فایلی ئێکسڵ (Excel) بەبێ هیچ کێشەیەک ---
     function closeModal(modalId) { document.getElementById(modalId).style.display = "none"; }
     window.onclick = function(event) {
         if (event.target.classList.contains("modal")) event.target.style.display = "none";
     }
 
     function openSendModal() {
-        saveState();
+        if (document.getElementById('appWorkspace').style.display === 'block') { saveState(); }
         document.getElementById('backupNote').value = ''; 
+        let infoEl = document.getElementById('sendModeInfo');
+        if (infoEl) {
+            infoEl.innerText = (currentMode === 'school')
+                ? '🏫 تەنها بەشی قوتابخانە دەنێردرێت: JSON + PDFی هەر پۆلێک بە جیا'
+                : '🏢 تەنها بەشی پەیمانگا دەنێردرێت: JSON + PDFی پۆلی ١٢';
+        }
         document.getElementById('sendModal').style.display = 'block';
     }
 
-    function confirmSendToTelegram() {
-        const tgBtn = document.getElementById("confirmTgBtn");
-        tgBtn.innerText = "⏳ چاوەڕێبە... خەریکی ناردنە";
+    function generateExcelBlob() {
+        let tableClone = document.getElementById('gradesTable').cloneNode(true);
 
-        let allBackupData = {};
-        for (let i = 0; i < localStorage.length; i++) {
-            let key = localStorage.key(i);
-            if (key.startsWith('physics_') || key.startsWith('groupsList_')) {
-                allBackupData[key] = JSON.parse(localStorage.getItem(key));
+        // گۆڕینی ئینپوتەکان بۆ تێکست لەناو فایلی ئێکسڵدا
+        let inputs = tableClone.querySelectorAll('input, select');
+        inputs.forEach(inp => {
+            if(inp.type === 'checkbox') {
+                inp.style.display = 'none';
+                return;
+            }
+            let span = document.createElement('span');
+            span.innerText = inp.value;
+            inp.parentNode.replaceChild(span, inp);
+        });
+
+        // لادانی ستوونی زیادە (وەک دوگمەی زیادکردنی نمرە)
+        let ths = tableClone.querySelectorAll('th');
+        if(ths.length > 0) {
+            ths[0].innerText = "ڕیزبەندی";
+            let lastTh = ths[ths.length - 1];
+            if (lastTh.id === "addColTh" || lastTh.querySelector('.add-col-btn')) {
+                lastTh.remove();
             }
         }
         
-        let jsonData = JSON.stringify(allBackupData, null, 2);
-        let blob = new Blob([jsonData], {type: 'application/json'});
-        let dateStr = new Date().toLocaleDateString('en-GB').replace(/\//g, '-');
-        
-        let note = document.getElementById('backupNote').value.trim();
-        let captionText = `📊 یەدەکی نمرەکانی فیزیا\n\n`;
-        if(note !== "") captionText += `📝 تێبینی: ${note}\n\n`;
-        captionText += `ئەم فایلە دابەزێنە و کاتێک ویستت داتاکان بگەڕێنیتەوە، لەناو ئەپەکە کلیک لە (گەڕانەوە) بکە و ئەم فایلە هەڵبژێرە.`;
-
-        let formData = new FormData();
-        formData.append('chat_id', TG_CHAT_ID);
-        formData.append('document', blob, `Physics_Backup_${dateStr}.json`);
-        formData.append('caption', captionText);
-
-        fetch(`https://api.telegram.org/bot${TG_BOT_TOKEN}/sendDocument`, {
-            method: 'POST',
-            body: formData
-        })
-        .then(res => res.json())
-        .then(res => {
-            tgBtn.innerText = "بەردەوام بە لە ناردن";
-            closeModal('sendModal');
-            if(res.ok) alert("✅ فایلەکە بە سەرکەوتوویی نێردرا بۆ تێلیگرام!");
-            else alert("❌ کێشەیەک ڕوویدا لە ناردن: " + res.description);
-        })
-        .catch(err => {
-            tgBtn.innerText = "بەردەوام بە لە ناردن";
-            closeModal('sendModal');
-            alert("❌ کێشەیەک هەیە، دڵنیابە لە هێڵی ئینتەرنێت.");
+        let allRows = tableClone.querySelectorAll('tr');
+        allRows.forEach(row => {
+            if(row.lastElementChild && (row.lastElementChild.innerHTML === '' || row.lastElementChild.style.width === "30px")) {
+                row.removeChild(row.lastElementChild);
+            }
         });
+
+        // دروستکردنی پەڕەی ئێکسڵ لە ڕێگەی کتێبخانەی SheetJS
+        let wb = XLSX.utils.table_to_book(tableClone, {raw: true});
+        
+        // گەڕاندنەوەی وەک Blob بۆ ناردن بۆ تێلیگرام
+        let wbout = XLSX.write(wb, {bookType: 'xlsx', type: 'array'});
+        return new Blob([wbout], {type: 'application/octet-stream'});
+    }
+
+    // ===== ناردن بۆ تێلیگرام: هەر بەشێک (قوتابخانە / پەیمانگا) بە تەواوی جیا دەنێردرێت =====
+    function escapeHtml(s) {
+        return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function getClassName(c) {
+        return (c === "10") ? "دەیەم" : (c === "11") ? "یانزەیەم" : "دوانزەیەم";
+    }
+
+    async function tgSendDocument(blob, fileName, caption) {
+        let fd = new FormData();
+        fd.append('chat_id', TG_CHAT_ID);
+        fd.append('document', blob, fileName);
+        if (caption) fd.append('caption', caption.slice(0, 1000));
+        let r = await fetch(`https://api.telegram.org/bot${TG_BOT_TOKEN}/sendDocument`, {
+            method: 'POST',
+            body: fd
+        });
+        return await r.json();
+    }
+
+    // تەنها داتای یەک بەش (school یان institute) کۆدەکاتەوە بۆ فایلی JSON
+    function getSectionBackupData(mode) {
+        let out = {};
+        for (let i = 0; i < localStorage.length; i++) {
+            let key = localStorage.key(i);
+            if (key.startsWith('physics_') || key.startsWith('groupsList_')) {
+                if (key.split('_')[2] === mode) {
+                    out[key] = JSON.parse(localStorage.getItem(key));
+                }
+            }
+        }
+        return out;
+    }
+
+    // داتای یەک پۆل (هەموو لقەکانی) کۆدەکاتەوە بۆ PDF، بە ڕیزبەندی گشتیی ناو هەمان پۆل
+    function collectClassData(y, mode, c) {
+        const groups = getStoredGroups(y, mode, c);
+        let groupBlocks = [];
+        let allRows = [];
+
+        groups.forEach(g => {
+            let data = JSON.parse(localStorage.getItem(`physics_${y}_${mode}_${c}_${g}`));
+            if (!data || !data.rows || !data.cols) return;
+
+            let rows = [];
+            data.rows.forEach(r => {
+                if (!r.name || r.name.trim() === "") return;
+                let total = 0;
+                (r.grades || []).forEach(v => { total += parseFloat(v) || 0; });
+                total = Math.round(total * 100) / 100;
+                let row = { name: r.name.trim(), grades: r.grades || [], total: total, rank: 0 };
+                rows.push(row);
+                allRows.push(row);
+            });
+
+            if (rows.length > 0) groupBlocks.push({ group: g, cols: data.cols, rows: rows });
+        });
+
+        let sorted = allRows.slice().sort((a, b) => b.total - a.total);
+        let rk = 1;
+        sorted.forEach((row, idx) => {
+            if (idx > 0 && row.total === sorted[idx - 1].total) {
+                row.rank = rk;
+            } else {
+                rk = idx + 1;
+                row.rank = rk;
+            }
+        });
+
+        return groupBlocks;
+    }
+
+    // یەک پەڕەی PDF وەک ئێلێمێنتی HTML دروست دەکات (دەرەوەی شاشە) بۆ ئەوەی نووسینی کوردی ڕێک دەربچێت
+    function createPdfPageElement(title, subtitle, cols, rows, startIdx) {
+        let wrap = document.createElement('div');
+        wrap.style.cssText = 'position:absolute; top:0; left:-20000px; width:1123px; box-sizing:border-box; padding:24px 30px; background:#ffffff; color:#000000; direction:rtl; font-family:Arial, sans-serif;';
+
+        const thStyle = 'background:#34495e; color:#ffffff; border:1px solid #7f8c8d; padding:7px 4px; text-align:center; font-size:15px;';
+        const tdStyle = 'border:1px solid #bdc3c7; padding:5px 6px; text-align:center; font-weight:bold; font-size:15px; height:24px;';
+
+        let headHtml = `<th style="${thStyle} width:40px;">ژ</th><th style="${thStyle}">ناوی قوتابی</th>` +
+            cols.map(cn => `<th style="${thStyle}">${escapeHtml(cn)}</th>`).join('') +
+            `<th style="${thStyle}">کۆ</th><th style="${thStyle}">ڕ.گشتی</th>`;
+
+        let bodyHtml = rows.map((r, i) => {
+            let bg = (i % 2 === 0) ? '#ffffff' : '#f4f8fb';
+            let gradeCells = cols.map((cn, gi) => {
+                let hasVal = (r.grades[gi] !== undefined && r.grades[gi] !== null && String(r.grades[gi]).trim() !== "");
+                let v = hasVal ? escapeHtml(r.grades[gi]) : '-';
+                return `<td style="${tdStyle}">${v}</td>`;
+            }).join('');
+            return `<tr style="background:${bg};">` +
+                `<td style="${tdStyle}">${startIdx + i + 1}</td>` +
+                `<td style="${tdStyle} text-align:right; white-space:nowrap;">${escapeHtml(r.name)}</td>` +
+                gradeCells +
+                `<td style="${tdStyle}">${r.total}</td>` +
+                `<td style="${tdStyle}">${r.rank}</td>` +
+                `</tr>`;
+        }).join('');
+
+        wrap.innerHTML =
+            `<h2 style="text-align:center; margin:0 0 6px 0; color:#2c3e50; font-size:24px; border:none; padding:0;">${escapeHtml(title)}</h2>` +
+            `<div style="text-align:center; margin-bottom:14px; font-size:17px; font-weight:bold; color:#e74c3c;">${escapeHtml(subtitle)}</div>` +
+            `<table style="width:100%; border-collapse:collapse;"><thead><tr>${headHtml}</tr></thead><tbody>${bodyHtml}</tbody></table>`;
+
+        return wrap;
+    }
+
+    // دروستکردنی یەک فایلی PDF بۆ یەک پۆل (هەر لقێک بە پەڕەی جیا، ئەگەر زۆر بوو چەند پەڕەیەک)
+    async function buildClassPdfBlob(y, mode, c) {
+        const blocks = collectClassData(y, mode, c);
+        if (blocks.length === 0) return null;
+
+        if (typeof html2canvas === 'undefined' || !window.jspdf || !window.jspdf.jsPDF) {
+            throw new Error('کتێبخانەی PDF بار نەبووە، هێڵی ئینتەرنێت بپشکنە و پەڕەکە نوێ بکەرەوە');
+        }
+
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+        const pageW = pdf.internal.pageSize.getWidth();
+        const pageH = pdf.internal.pageSize.getHeight();
+        const margin = 6;
+        const ROWS_PER_PAGE = 18;
+
+        const modeTitle = (mode === 'school') ? 'قوتابخانە' : 'پەیمانگا';
+        const lbl = (mode === 'school') ? 'لق' : 'گروپ';
+        const title = `${modeTitle} - پۆلی ${getClassName(c)} - ${y}`;
+
+        let pageCount = 0;
+
+        for (const blk of blocks) {
+            const totalPages = Math.ceil(blk.rows.length / ROWS_PER_PAGE);
+
+            for (let p = 0; p < totalPages; p++) {
+                const chunk = blk.rows.slice(p * ROWS_PER_PAGE, (p + 1) * ROWS_PER_PAGE);
+                let subtitle = `${lbl} ${blk.group}`;
+                if (totalPages > 1) subtitle += ` - پەڕەی ${p + 1} لە ${totalPages}`;
+
+                const el = createPdfPageElement(title, subtitle, blk.cols, chunk, p * ROWS_PER_PAGE);
+                document.body.appendChild(el);
+
+                let canvas;
+                try {
+                    canvas = await html2canvas(el, {
+                        scale: 2,
+                        backgroundColor: '#ffffff',
+                        useCORS: true,
+                        logging: false,
+                        scrollX: 0,
+                        scrollY: 0,
+                        windowWidth: 1123
+                    });
+                } finally {
+                    document.body.removeChild(el);
+                }
+
+                const imgData = canvas.toDataURL('image/jpeg', 0.92);
+                const maxW = pageW - margin * 2;
+                const maxH = pageH - margin * 2;
+                const ratio = Math.min(maxW / canvas.width, maxH / canvas.height);
+                const w = canvas.width * ratio;
+                const h = canvas.height * ratio;
+
+                if (pageCount > 0) pdf.addPage();
+                pdf.addImage(imgData, 'JPEG', (pageW - w) / 2, margin, w, h);
+                pageCount++;
+            }
+        }
+
+        return pdf.output('blob');
+    }
+
+    async function confirmSendToTelegram() {
+        const tgBtn = document.getElementById("confirmTgBtn");
+
+        if (!currentMode) {
+            alert("❌ سەرەتا بچۆ ناو بەشی قوتابخانە یان پەیمانگا.");
+            return;
+        }
+
+        // هەموو شتێک تەنها بۆ ئەو بەشەی ئێستا تێیدایت دەنێردرێت
+        const mode = currentMode;
+        const modeTitle = (mode === 'school') ? 'قوتابخانە' : 'پەیمانگا';
+        const modeCode = (mode === 'school') ? 'School' : 'Institute';
+        const classesToSend = (mode === 'school') ? ['10', '11', '12'] : ['12'];
+        const y = document.getElementById("gradeYearSelect").value;
+
+        tgBtn.disabled = true;
+        tgBtn.innerText = "⏳ چاوەڕێبە... خەریکی ناردنە";
+
+        let sentOk = [];
+        let sentFail = [];
+        let skipped = [];
+
+        try {
+            saveState();
+
+            let dateStr = new Date().toLocaleDateString('en-GB').replace(/\//g, '-');
+            let note = document.getElementById('backupNote').value.trim();
+            let noteText = (note !== "") ? `📝 تێبینی: ${note}\n\n` : "";
+
+            const runSend = async (label, makeBlob, fileName, caption) => {
+                try {
+                    tgBtn.innerText = `⏳ ${label}...`;
+                    let blob = await makeBlob();
+                    if (!blob) { skipped.push(label); return; }
+                    let res = await tgSendDocument(blob, fileName, caption);
+                    if (res.ok) {
+                        sentOk.push(label);
+                    } else {
+                        sentFail.push(`${label}: ${res.description}`);
+                    }
+                } catch (err) {
+                    let m = (err && err.message === 'Failed to fetch') ? 'هێڵی ئینتەرنێت بپشکنە' : ((err && err.message) || 'هەڵە');
+                    sentFail.push(`${label}: ${m}`);
+                }
+            };
+
+            // ١. فایلی JSON (تەنها داتای ئەم بەشە)
+            let jsonCaption = `📊 یەدەکی نمرەکانی فیزیا - ${modeTitle}\n\n` + noteText +
+                `ئەم فایلە تەنها داتای بەشی ${modeTitle} لەخۆ دەگرێت. کاتێک ویستت داتاکان بگەڕێنیتەوە، لەناو بەشی ${modeTitle} کلیک لە (گەڕانەوە) بکە و ئەم فایلی JSON ـە هەڵبژێرە.`;
+            await runSend(`JSON - ${modeTitle}`, async () => {
+                let backup = getSectionBackupData(mode);
+                return new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+            }, `Physics_Backup_${modeCode}_${dateStr}.json`, jsonCaption);
+
+            // ٢. فایلی ئێکسڵ (ئەو خشتەیەی ئێستا کراوەیە)
+            if (document.getElementById('workspace').style.display === 'block') {
+                await runSend('Excel', async () => generateExcelBlob(),
+                    `Physics_Table_${modeCode}_${dateStr}.xlsx`,
+                    `📗 خشتەی ئێکسڵ - ${modeTitle}\n\n` + noteText);
+            }
+
+            // ٣. فایلی PDF: هەر پۆلێک بە جیا
+            for (const c of classesToSend) {
+                await runSend(`PDF پۆلی ${getClassName(c)}`, () => buildClassPdfBlob(y, mode, c),
+                    `Physics_${modeCode}_Class${c}_${y}_${dateStr}.pdf`,
+                    `📄 ${modeTitle} - پۆلی ${getClassName(c)} - ${y}\n\n` + noteText);
+            }
+
+            let msg = "";
+            if (sentOk.length > 0) msg += `✅ بە سەرکەوتوویی نێردران بۆ تێلیگرام (${modeTitle}):\n- ` + sentOk.join("\n- ");
+            if (skipped.length > 0) msg += `\n\nℹ️ داتایان نەبوو، نەنێردران:\n- ` + skipped.join("\n- ");
+            if (sentFail.length > 0) msg += `\n\n❌ کێشە ڕوویدا لەم فایلانە:\n- ` + sentFail.join("\n- ");
+
+            closeModal('sendModal');
+            alert(msg.trim());
+        } finally {
+            tgBtn.disabled = false;
+            tgBtn.innerText = "بەردەوام بە لە ناردن";
+        }
     }
 
     function triggerRestore() {
@@ -1211,14 +1528,10 @@
         reader.onload = function(e) {
             try {
                 let data = JSON.parse(e.target.result);
+                let toRestore = {};
                 let restoredCount = 0;
-                
-                for (let i = localStorage.length - 1; i >= 0; i--) {
-                    let key = localStorage.key(i);
-                    if (key.startsWith('physics_') || key.startsWith('groupsList_')) {
-                        localStorage.removeItem(key);
-                    }
-                }
+                let otherSectionCount = 0;
+                const modeTitle = (currentMode === 'school') ? 'قوتابخانە' : 'پەیمانگا';
 
                 for (let key in data) {
                     if (key.startsWith('physics_') || key.startsWith('groupsList_')) {
@@ -1232,22 +1545,47 @@
                             }
                         }
                         
-                        localStorage.setItem(newKey, JSON.stringify(data[key]));
-                        restoredCount++;
+                        // تەنها داتای ئەو بەشە دەگەڕێتەوە کە ئێستا تێیدایت (قوتابخانە / پەیمانگا)
+                        if (newKey.split('_')[2] === currentMode) {
+                            toRestore[newKey] = data[key];
+                            restoredCount++;
+                        } else {
+                            otherSectionCount++;
+                        }
                     }
                 }
 
-                if(restoredCount > 0) {
-                    alert("✅ داتاکان بە سەرکەوتوویی گەڕانەوە! ئەپەکە نوێ دەبێتەوە...");
-                    location.reload(); 
-                } else {
-                    alert("⚠️ فایلەکە هیچ داتایەکی فیزیای تێدا نەبوو!");
+                if(restoredCount === 0) {
+                    if(otherSectionCount > 0) {
+                        alert(`⚠️ ئەم فایلە هیچ داتایەکی بەشی ${modeTitle}ی تێدا نییە، بۆیە لێرەدا نەگەڕایەوە. فایلی JSON ی بەشی ${modeTitle} هەڵبژێرە.`);
+                    } else {
+                        alert("⚠️ فایلەکە هیچ داتایەکی فیزیای تێدا نەبوو!");
+                    }
+                    return;
                 }
+
+                if(!confirm(`⚠️ داتای ئێستای بەشی ${modeTitle} دەسڕدرێتەوە و بە داتای ناو فایلەکە جێگیر دەکرێت (بەشی ترەکە دەست لێ نادرێت). دڵنیایت؟`)) return;
+
+                // تەنها کلیلەکانی ئەم بەشە دەسڕدرێنەوە
+                for (let i = localStorage.length - 1; i >= 0; i--) {
+                    let key = localStorage.key(i);
+                    if ((key.startsWith('physics_') || key.startsWith('groupsList_')) && key.split('_')[2] === currentMode) {
+                        localStorage.removeItem(key);
+                    }
+                }
+
+                for (let newKey in toRestore) {
+                    localStorage.setItem(newKey, JSON.stringify(toRestore[newKey]));
+                }
+
+                alert(`✅ داتاکانی بەشی ${modeTitle} بە سەرکەوتوویی گەڕانەوە! ئەپەکە نوێ دەبێتەوە...`);
+                location.reload(); 
             } catch(err) {
                 alert("❌ هەڵە لە خوێندنەوەی فایلەکە، تکایە دڵنیابە کە ئەو فایلەیە لە تێلیگرام داتبەزاندووە.");
             }
         };
         reader.readAsText(file);
+        event.target.value = '';
     }
 </script>
 
